@@ -87,7 +87,7 @@ button{border:0;border-radius:10px;min-height:44px;padding:8px;font-family:inher
   /* Keep the default track at 254 screen pixels unless chat, hands and the first bet row need room. */
   --normal-track:min(calc(254px / var(--game-scale)),max(137px,100% - var(--tray-height) - 210px));
   position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-height:0;overflow:clip;
-  grid-template-rows:minmax(0,var(--track-height,var(--normal-track))) var(--tray-height) minmax(min-content,1fr);
+  grid-template-rows:minmax(0,var(--chat-track-height,var(--track-height,var(--normal-track)))) var(--tray-height) minmax(min-content,1fr);
 }
 #diceTray[aria-valuenow="2"]~#betBody #spotList{visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.boards.switching #diceTray[aria-valuenow="2"]~#betBody #spotList{transition:visibility 0s var(--slide-time,.38s)}}
@@ -473,7 +473,7 @@ main{grid-template-rows:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)
 .arena .course{z-index:2}
 #lobby{display:none}
 .inHall .boards{
-  grid-template-rows:var(--normal-track) var(--tray-height) auto minmax(0,1fr);
+  grid-template-rows:var(--chat-track-height,var(--normal-track)) var(--tray-height) auto minmax(0,1fr);
 }
 .inHall #betBody>:not(#raceChat),.inHall #trackGate,.inHall .liveHeader :is(.onair,#raceRound,#mapView,.bet-hanger){display:none!important}
 .inHall #betBody{grid-template-rows:auto;background:#fff5da}
@@ -741,16 +741,16 @@ main{grid-template-rows:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)
   --chat-right:calc(env(safe-area-inset-right,0px) / var(--game-scale));
   grid-row:1;min-width:0;display:flex;align-items:center;margin:5px 7px 1px;padding:0 2px;gap:2px;border:1px solid #c6b995;border-radius:12px;background:#fffdf4;color:#456955;box-shadow:inset 0 1px 2px #59391912}
 #raceChat[hidden]{display:none}
-/* Lift the tray and composer together without resizing the track or the betting grid. */
+/* Keep the tray, input and history in their grid rows. Let the keyboard drive
+   the row height directly instead of starting a new swipe transition per frame. */
 html.typing-chat{overflow:clip}
 html.typing-chat main{translate:0 var(--chat-pan,0px)}
-.boards.chat-docked #betBody{overflow:visible}
-.boards.chat-docked :is(#diceTray,#hallAction,#raceChat,#chatFeed,#introCaption){translate:0 calc(-1 * var(--chat-offset))}
-.boards.chat-docked #raceChat{position:relative;z-index:13}
-.boards.chat-docked #chatHistory{bottom:var(--chat-offset)}
+html.typing-chat .boards.switching{transition:none}
 #raceChat:focus-within{border-color:#277257;box-shadow:0 0 0 1px #277257}
-#raceChat input{margin:0;width:0;min-width:0;flex:1 1 0;border:0;background:transparent;color:#193d31;font:inherit;font-size:16px;line-height:1.25;outline:0;padding:7px 0}
-#raceChat input::placeholder{font-size:13px;color:#6b786b}
+#raceChat #chatInput{margin:0;width:0;min-width:0;flex:1 1 0;border:0;background:transparent;color:#193d31;font:inherit;font-size:16px;line-height:1.25;outline:0;padding:7px 0}
+#raceChat #chatInput::placeholder,#raceChat #chatInput[contenteditable]:empty:before{font-size:13px;color:#6b786b}
+#raceChat #chatInput[contenteditable]{white-space:pre;overflow:hidden;min-height:34px;cursor:text;-webkit-user-select:text;user-select:text}
+#raceChat #chatInput[contenteditable]:empty:before{content:attr(placeholder);pointer-events:none;float:left;height:0;line-height:20px}
 #raceChat button{flex:none;display:grid;place-items:center;width:40px;min-height:30px;margin:2px 0;border-radius:9px;color:#fff9dd;background:#1b5943;padding:4px}
 #raceChat button:disabled{opacity:1;color:#718473;background:#e4eadb;cursor:default}
 #raceChat button:focus-visible{outline:2px solid #204c3d;outline-offset:-2px}
@@ -784,15 +784,15 @@ html.typing-chat main{translate:0 var(--chat-pan,0px)}
 /* Stack messages upward from the top edge of the dice tray. */
 .inHall #track:has(.chat-line) #introCaption{bottom:calc(var(--feed-height,0px) + 10px)}
 .inHall #track.chat-tight #introCaption{opacity:0}
-#chatFeed{position:absolute;z-index:1010;bottom:5px;left:8px;right:8px;max-height:calc(100% - 68px - var(--chat-offset,0px));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;overflow:clip;pointer-events:none;text-align:left}
+#chatFeed{position:absolute;z-index:1010;bottom:5px;left:8px;right:8px;max-height:calc(100% - 68px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;overflow:clip;pointer-events:none;text-align:left}
 .chat-line{display:block;flex:none;max-width:100%;padding:2px 3px;color:white;font:750 13px/1.35 system-ui,sans-serif;overflow-wrap:anywhere;text-shadow:-1px -1px #15251f,0 -1px #15251f,1px -1px #15251f,-1px 0 #15251f,1px 0 #15251f,-1px 1px #15251f,0 1px #15251f,1px 1px #15251f,0 2px 3px #071811cc}
 .chat-line b{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:#ffdb86;font-weight:800;font-size:12px}
 .chat-line .seat-chip{width:13px;--side:1px;--lip:1px;margin-bottom:1px}
 .chat-line bdi{min-width:0;white-space:pre-wrap}
 .chat-line.unconfirmed::after{content:"전송 미확인";color:#ffdc89;margin-left:5px;font-size:11px}
-.inHall #chatFeed{max-height:calc(100% - 53px - var(--chat-offset,0px))}
-body:not(.inHall) .arena:not(.low) #liveProfile:not([hidden])~#chatFeed{max-height:calc(100% - 106px - var(--chat-offset,0px))}
-body:not(.inHall) .arena.low #chatFeed{max-height:calc(100% - 40px - var(--chat-offset,0px));right:106px}
+.inHall #chatFeed{max-height:calc(100% - 53px)}
+body:not(.inHall) .arena:not(.low) #liveProfile:not([hidden])~#chatFeed{max-height:calc(100% - 106px)}
+body:not(.inHall) .arena.low #chatFeed{max-height:calc(100% - 40px);right:106px}
 body:not(.inHall) .arena.low #liveProfile:not([hidden])~#chatFeed{left:74px}
 .arena.low .chat-line{font-size:12px;line-height:16px}
 @media(prefers-reduced-motion:no-preference){
@@ -951,8 +951,8 @@ body,main{background:#222c40;color:#fff}
 #raceChat:before{content:'';position:absolute;width:27px;height:27px;top:7px;left:calc(8px + var(--chat-left));border-radius:50%;background:radial-gradient(circle at 30% 22%,#fff 0 8%,transparent 10%),radial-gradient(circle at 44% 28%,#a8faff,#24c8ff 38%,#0667bc 65%,#12316c 83%);border:3px solid #fff;box-shadow:0 0 0 1.6px #27314d,0 3px #851632,inset 0 0 0 1.4px #224975}
 #raceChat:after{content:'';position:absolute;top:4px;right:calc(6px + var(--chat-right));bottom:5px;left:calc(47px + var(--chat-left));border:2px solid #29354a;border-radius:20px;background:white;box-shadow:0 2px 0 #a61a34;pointer-events:none}
 #raceChat:focus-within:after{border-color:#00a3df}
-#raceChat>*{position:relative;z-index:1}#raceChat input{color:var(--ink)}
-#raceChat input::placeholder{color:#77879a}
+#raceChat>*{position:relative;z-index:1}#raceChat #chatInput{color:var(--ink)}
+#raceChat #chatInput::placeholder,#raceChat #chatInput[contenteditable]:empty:before{color:#77879a}
 #raceChat #chatHistoryButton{color:#31455f}#raceChat button[type=submit]{background:var(--ink);border-radius:18px;margin:0;color:white;width:33px}
 #raceChat button[type=submit]:disabled{background:#e1ebf5;color:#637995}
 #chipCounts{background:#fff;border-bottom-color:#cdd8e5;margin:0;padding:3px 5px;gap:2px}
@@ -997,8 +997,8 @@ body,main{background:#538c75;color:#fffdf3}
 #seats .remove-bot{color:#b44934}#seats .remove-bot:before{background:#ffe2d2}
 .bot-label{background:#ffedb0;color:#745126}
 #raceChat,.inHall #raceChat{border:1.5px solid #87bba6;border-radius:23px;margin:7px 7px 6px;margin-inline:calc(7px + var(--chat-left)) calc(7px + var(--chat-right));padding:0 3px 0 4px;background:#fffef6;box-shadow:0 2px 0 #65998444;color:var(--ink)}
-#raceChat:focus-within{border-color:#3e8975}#raceChat input{color:var(--ink)}
-#raceChat input::placeholder{color:#7a8975}
+#raceChat:focus-within{border-color:#3e8975}#raceChat #chatInput{color:var(--ink)}
+#raceChat #chatInput::placeholder,#raceChat #chatInput[contenteditable]:empty:before{color:#7a8975}
 #raceChat #chatHistoryButton{color:#417c64}#raceChat button[type=submit]{background:#378268;border-radius:18px;margin:0;color:white;width:34px;min-height:28px}
 #raceChat button[type=submit]:disabled{background:#e0f0df;color:#58816a}
 #chipCounts{background:var(--paper);border-bottom:1px dashed #becdaf;border-radius:14px 14px 0 0;margin:0 5px;padding:3px 4px;gap:2px}
@@ -1039,7 +1039,7 @@ body,main,.wager,.inHall #betBody,.inHall #lobby{background:var(--deep);color:va
 #seats .remove-bot{color:var(--red)}#seats .remove-bot:before{background:var(--pink)}
 .bot-label{background:var(--tint);color:var(--action)}
 #raceChat,.inHall #raceChat{border:1px solid var(--rim);border-radius:8px;margin:7px;margin-inline:calc(7px + var(--chat-left)) calc(7px + var(--chat-right));padding:0 3px 0 4px;background:var(--paper);color:var(--ink)}
-#raceChat input{color:var(--ink)}#raceChat input::placeholder{color:var(--sub)}
+#raceChat #chatInput{color:var(--ink)}#raceChat #chatInput::placeholder,#raceChat #chatInput[contenteditable]:empty:before{color:var(--sub)}
 #raceChat #chatHistoryButton{color:var(--action)}#raceChat button[type=submit]{background:var(--trim);border-radius:5px;margin:0;color:var(--deep);width:34px;min-height:28px}
 #raceChat button[type=submit]:disabled{background:var(--tint);color:var(--action)}
 #chipCounts{background:var(--paper);border-bottom:1px solid var(--line);border-radius:7px 7px 0 0;margin:0 5px;padding:3px;gap:2px}
@@ -2161,6 +2161,31 @@ const translations={
   '균형형':'Balanced','연속 보너스':'Streaks','분산 투자':'Diversifies','인기픽 추종':'Popular picks','후반 승부':'Late bets','역전 후보':'Comebacks'
 };
 function ui(text){return english?(translations[text]??text):text}
+// Use a plain-text editor to avoid mobile form-fill shortcuts in chat.
+// Keep the native input on desktop and as a fallback for older mobile browsers.
+const originalChatInput=document.getElementById('chatInput');
+const chatLimitChars=originalChatInput.maxLength;
+const touchApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent);
+if(touchApple||android){
+  const editor=document.createElement('div');
+  originalChatInput.form.autocomplete='off';
+  for(const field of [originalChatInput,editor]){
+    field.setAttribute('autocorrect','off');
+    field.setAttribute('autocapitalize','off');
+    field.spellcheck=false;
+  }
+  editor.setAttribute('contenteditable','plaintext-only');
+  if(editor.contentEditable==='plaintext-only'){
+    for(const attr of ['id','aria-label','placeholder','enterkeyhint'])editor.setAttribute(attr,originalChatInput.getAttribute(attr));
+    editor.setAttribute('role','textbox');
+    editor.setAttribute('aria-multiline','false');
+    editor.setAttribute('aria-autocomplete','none');
+    editor.setAttribute('inputmode','text');
+    originalChatInput.replaceWith(editor);
+  }
+}
 // Bind static interface text before any player content is rendered.
 const staticLabels=[];
 function bindLabels(root){
@@ -2939,9 +2964,9 @@ function frameTrack(){
   const minHeight=MIN_TRACK_HEIGHT*Math.min(1,gameScale);
   const normalHeight=Math.min(254,Math.max(137*gameScale,surfaceH-trayDepth-210*gameScale));
   const lobby=document.body.classList.contains('inHall');
-  const tuck=lobby?0:easeInOut((normalHeight-height)/Math.max(1,normalHeight-minHeight));
+  const tuck=easeInOut((normalHeight-height)/Math.max(1,normalHeight-minHeight));
   let cx=width/2;
-  if(tuck){
+  if(tuck&&!lobby){
     const leftEdge=65*gameScale;
     const rightEdge=mapHud.getBoundingClientRect().right-left-mapHud.offsetWidth*gameScale*mapFit;
     cx+=((leftEdge+rightEdge)/2-cx)*tuck;
@@ -2954,10 +2979,11 @@ function frameTrack(){
   const expansion=Math.max(0,Math.min(1,(height-bottom)/Math.max(1,space-bottom)));
   const below=Math.min(1,height/bottom);
   const pitch=Math.sin((23*below+67*expansion)*PI/180);
-  const closePitch=lobby ? .50 : Math.sin((18*below+35*expansion)*PI/180);
+  const lobbyRise=Math.max(0,(height-normalHeight)/Math.max(1,space-normalHeight));
+  const closePitch=lobby ? .50-.18*tuck+.26*lobbyRise : Math.sin((18*below+35*expansion)*PI/180);
   // Use the default split as a fixed lens reference. Only the ground tilts
   // when the divider moves. Keep sprite scale and perspective independent of it.
-  const refH=lobby?height:space*.54;
+  const refH=lobby?normalHeight:space*.54;
   const refPitch=Math.sin((23+67*(54-preset)/(100-preset))*PI/180);
   const compact=Math.max(0,Math.min(1,(lensWidth*.70-height)/(lensWidth*.25)));
   const low=height<lensWidth*.49;
@@ -5998,8 +6024,8 @@ const raceChat=byId('raceChat'),chatInput=byId('chatInput'),chatFeed=byId('chatF
 const chatSend=raceChat.querySelector('button[type=submit]');
 // Overlay only for chat. Other fields, including nickname editing, retain native behavior.
 const chatKeyboard=navigator.virtualKeyboard,chatWindow=window.visualViewport;
-// Floating AutoFill controls can cover the lower part of the reported iPhone viewport.
-const chatAccessoryGap=/iPhone|iPod/.test(navigator.userAgent)?40:0;
+// Reserve the old iPhone AutoFill strip only for the native input fallback.
+const chatAccessoryGap=chatInput===originalChatInput&&/iPhone|iPod/.test(navigator.userAgent)?40:0;
 function positionComposer(){
   if(!chatViewport)return;
   const rect=raceChat.getBoundingClientRect();
@@ -6009,29 +6035,31 @@ function positionComposer(){
   const overlay=kb?.height>0&&kb.left<rect.right&&kb.right>rect.left;
   // Without keyboard geometry, ignore small viewport changes from the browser toolbar.
   const keyboardOpen=overlay||(chatViewport.height-visibleHeight>80&&(chatWindow?.scale??1)<=1.01);
-  // The browser can pan the page to reveal the focused field. Anchor the HUD
-  // to the visible top and measure the composer relative to the same origin.
-  const pan=keyboardOpen?Math.max(0,window.scrollY+visibleTop)/gameScale:0;
+  // Temporarily fill all space above the keyboard without changing the swipe step.
+  // The distance from the track edge to the input bottom includes tray height,
+  // theme-specific margins and borders, and is invariant as the first row shrinks.
   const bottom=overlay?Math.min(visibleHeight,kb.top-visibleTop):visibleHeight-chatAccessoryGap;
-  const naturalBottom=rect.bottom-boards.getBoundingClientRect().top+chatViewport.offset*gameScale;
+  const available=bottom-(rect.bottom-board.getBoundingClientRect().bottom);
+  const minimum=MIN_TRACK_HEIGHT*Math.min(1,gameScale);
+  const trackHeight=keyboardOpen?Math.max(minimum,Math.floor(available))/gameScale:null;
+  if(trackHeight!==chatViewport.trackHeight){
+    chatViewport.trackHeight=trackHeight;
+    if(trackHeight===null)boards.style.removeProperty('--chat-track-height');
+    else boards.style.setProperty('--chat-track-height',trackHeight+'px');
+  }
+  // Compensate for browser panning. On very short landscape screens, crop
+  // the top of the whole view only after the camera reaches its minimum.
+  const pan=keyboardOpen?(Math.max(0,window.scrollY+visibleTop)-Math.max(0,minimum-available))/gameScale:0;
   if(pan!==chatViewport.pan){
     chatViewport.pan=pan;
     document.documentElement.style.setProperty('--chat-pan',pan+'px');
   }
-  const offset=keyboardOpen?Math.max(0,naturalBottom-bottom)/gameScale:0;
-  const docked=offset>0;
-  if(Math.abs(offset-chatViewport.offset)<.01&&docked===chatViewport.docked)return;
-  chatViewport.offset=offset;
-  chatViewport.docked=docked;
-  boards.style.setProperty('--chat-offset',offset+'px');
-  boards.classList.toggle('chat-docked',docked);
-  if(document.body.classList.contains('inHall'))fitChat();
 }
 const composerLayout=new ResizeObserver(positionComposer);
 chatInput.addEventListener('focus',()=>{
   if(chatViewport||(!navigator.maxTouchPoints&&matchMedia('(pointer:fine)').matches))return;
   const height=document.querySelector('main').getBoundingClientRect().height;
-  chatViewport={width:document.documentElement.clientWidth,height,offset:0,pan:0,docked:false,overlay:chatKeyboard?.overlaysContent};
+  chatViewport={width:document.documentElement.clientWidth,height,trackHeight:null,pan:0,overlay:chatKeyboard?.overlaysContent};
   document.documentElement.style.setProperty('--chat-screen',height+'px');
   document.documentElement.classList.add('typing-chat');
   if(chatKeyboard)chatKeyboard.overlaysContent=true;
@@ -6043,9 +6071,7 @@ chatInput.addEventListener('blur',()=>{
   composerLayout.disconnect();
   if(chatKeyboard)chatKeyboard.overlaysContent=chatViewport.overlay;
   chatViewport=null;
-  boards.classList.remove('chat-docked');
-  boards.style.removeProperty('--chat-offset');
-  if(document.body.classList.contains('inHall'))fitChat();
+  boards.style.removeProperty('--chat-track-height');
   document.documentElement.classList.remove('typing-chat');
   document.documentElement.style.removeProperty('--chat-screen');
   document.documentElement.style.removeProperty('--chat-pan');
@@ -6054,7 +6080,17 @@ chatInput.addEventListener('blur',()=>{
 for(const target of [window,chatWindow])target?.addEventListener('resize',positionComposer);
 for(const target of [window,chatWindow])target?.addEventListener('scroll',positionComposer,{passive:true});
 chatKeyboard?.addEventListener('geometrychange',positionComposer);
-// Keep a docked button under the pointer until its click is delivered.
+// Dismiss on user gestures, not viewport scrolls caused by the keyboard itself.
+// Let a button receive its click before restoring the full-height layout.
+function dismissChatKeyboard(e){
+  if(document.activeElement!==chatInput||raceChat.contains(e.target))return;
+  if(e.type==='pointerdown'&&e.target.closest('button:enabled'))return;
+  chatInput.blur();
+}
+for(const event of ['pointerdown','touchmove','wheel','click']){
+  boards.addEventListener(event,dismissChatKeyboard,{capture:true,passive:true});
+}
+// Keep the keyboard open through a send or history button click.
 raceChat.addEventListener('mousedown',e=>{
   if(chatViewport&&e.target.closest('button'))e.preventDefault();
 });
@@ -6063,7 +6099,7 @@ function lobbyControls(){
 }
 lobbyControls();
 function chatText(value){
-  return typeof value==='string'?value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,chatInput.maxLength):'';
+  return typeof value==='string'?value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,chatLimitChars).replace(/[\uD800-\uDBFF]$/,''):'';
 }
 // Show the local line immediately. The host's copy confirms delivery.
 const pendingChats=new Map();
@@ -6168,7 +6204,7 @@ function fitChat(){
   if(!lobby)return;
   const height=chatFeed.offsetHeight-inset;
   board.style.setProperty('--feed-height',height+'px');
-  board.classList.toggle('chat-tight',height>0&&height+caption.offsetHeight+58+(chatViewport?.offset??0)>board.clientHeight);
+  board.classList.toggle('chat-tight',height>0&&height+caption.offsetHeight+58>board.clientHeight);
 }
 const chatLayout=new ResizeObserver(fitChat);
 chatLayout.observe(chatFeed);
@@ -6176,7 +6212,7 @@ chatLayout.observe(board);
 chatLayout.observe(caption);
 function clearChat(){
   expandChat(false);
-  pendingChats.clear();chatFeed.replaceChildren();raceChat.reset();chatSend.disabled=true;
+  pendingChats.clear();chatFeed.replaceChildren();resetChatInput();
   chatFeed.style.clipPath='';
   board.classList.remove('chat-tight');
 }
@@ -6213,13 +6249,57 @@ function relayChat(sender,d){
   showChat(message);
   for(const c of links.values())post(c,message);
 }
-chatInput.oninput=()=>{chatSend.disabled=!chatText(chatInput.value)};
+function chatValue(){
+  return chatInput.isContentEditable?chatInput.textContent:chatInput.value;
+}
+function resetChatInput(){
+  if(chatInput.isContentEditable)chatInput.replaceChildren();
+  else chatInput.value='';
+  chatSend.disabled=true;
+}
+function syncChatInput(){
+  if(chatInput.isContentEditable){
+    const raw=chatInput.textContent;
+    const line=raw.replace(/[\r\n]+/g,' ').slice(0,chatLimitChars).replace(/[\uD800-\uDBFF]$/,'');
+    if(raw!==line||(!line&&chatInput.firstChild)){
+      chatInput.textContent=line;
+      if(document.activeElement===chatInput){
+        const selection=window.getSelection();
+        selection.selectAllChildren(chatInput);selection.collapseToEnd();
+      }
+    }
+  }
+  chatSend.disabled=!chatText(chatValue());
+}
+let chatComposing=false;
+chatInput.addEventListener('compositionstart',()=>{chatComposing=true});
+chatInput.addEventListener('compositionend',()=>{chatComposing=false;syncChatInput()});
+chatInput.oninput=e=>{
+  if(chatComposing||e.isComposing)chatSend.disabled=!chatText(chatValue());
+  else syncChatInput();
+};
+function submitChatLine(e){
+  e.preventDefault();
+  if(!chatComposing&&!e.isComposing&&e.keyCode!==229&&!chatSend.disabled)raceChat.requestSubmit();
+}
 chatInput.onkeydown=e=>{
-  if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault();
+  if(e.key!=='Enter')return;
+  if(chatComposing||e.isComposing){e.preventDefault();return}
+  // Android may report 229 for the Send key. Let beforeinput handle that case.
+  if(chatInput.isContentEditable&&e.keyCode===229)return;
+  if(chatInput.isContentEditable)submitChatLine(e);
+  else if(e.keyCode===229)e.preventDefault();
+};
+// Some mobile keyboards send only beforeinput when their Send key is tapped.
+chatInput.onbeforeinput=e=>{
+  if(!chatInput.isContentEditable)return;
+  if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak'){submitChatLine(e);return}
+  if(!chatComposing&&!e.isComposing&&e.inputType==='insertText'&&
+     chatValue().length>=chatLimitChars&&window.getSelection().isCollapsed)e.preventDefault();
 };
 raceChat.onsubmit=e=>{
   e.preventDefault();
-  const text=chatText(chatInput.value);
+  const text=chatText(chatValue());
   if(!text||!room)return;
   const d={kind:'chat',game:room.gameId,text,seq:++chatSequence};
   if(!connected||room.handoff||(!isLeader()&&!post(link,d))){
@@ -6234,7 +6314,7 @@ raceChat.onsubmit=e=>{
       setTimeout(()=>pendingChats.delete(d.seq),15000);
     }
   }
-  raceChat.reset();chatSend.disabled=true;
+  resetChatInput();
 };
 function safeName(name){return String(name??'').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,10)}
 // Seats stay compact in game state. A separate chair keeps the chosen
