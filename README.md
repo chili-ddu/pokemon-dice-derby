@@ -27,7 +27,7 @@
 - 대기실은 MintoDog의 [Sunny City](https://opengameart.org/content/sunny-city), 결승은 [Racing Game Finish & Jingle](https://opengameart.org/content/racing-game-finish-jingle)의 Race Finish Good, Race Finish Best를 사용합니다. 모두 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)입니다.
 - 카드·칩·주사위와 UI 효과음은 Kenney의 [Casino Audio](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips)와 [Interface Sounds](https://opengameart.org/content/interface-sounds)에서 가져왔습니다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 - 출발 신호는 Stephan Schutze의 [Starting Pistol](https://soundbible.com/1768-Starting-Pistol.html)을 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)으로 사용합니다. 음량을 조절하고 MP3로 재인코딩했습니다.
-- 베팅 마감 종소리는 PWL의 [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) 중 bell_ding1.wav를 다듬어 MP3로 변환했습니다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 베팅 마감 임박과 마감 종소리는 PWL의 [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) 중 bell_ding1.wav를 다듬어 MP3로 변환했습니다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 - 경주 음악은 MintoDog의 [Joyful Jungle](https://opengameart.org/content/joyful-jungle)과 [Sky Blue Street Climax](https://opengameart.org/content/sky-blue-street)입니다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)으로 공개된 두 곡의 음량을 조절하고 MP3로 재인코딩했습니다.
 - Pokémon 및 관련 캐릭터와 이미지의 권리는 각 권리자에게 있습니다. 이 프로젝트는 공식 제품이 아니며 Nintendo, Creatures, GAME FREAK 및 The Pokémon Company와 제휴 관계가 없습니다.
 - 게임 규칙은 John D. Clair의 보드게임 *Ready Set Bet*에서 영감을 받았습니다.
