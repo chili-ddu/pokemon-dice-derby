@@ -23,8 +23,14 @@
 
 ## Credits
 
+- 관중 환호는 GoGo의 [Sports Crowd](https://soundbible.com/1881-Sports-Crowd.html)에서 5초를 발췌해 음량과 페이드를 조절했습니다. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- 대기실은 MintoDog의 [Sunny City](https://opengameart.org/content/sunny-city), 베팅 마감과 결승은 [Racing Game Finish & Jingle](https://opengameart.org/content/racing-game-finish-jingle)의 Final Lap, Race Finish Good, Race Finish Best를 사용합니다. 모두 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)입니다.
+- 카드·칩·주사위와 UI 효과음은 Kenney의 [Casino Audio](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips)와 [Interface Sounds](https://opengameart.org/content/interface-sounds)에서 가져왔습니다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 출발 신호는 Stephan Schutze의 [Starting Pistol](https://soundbible.com/1768-Starting-Pistol.html)을 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)으로 사용합니다. 음량을 조절하고 MP3로 재인코딩했습니다.
+- 경주 음악은 MintoDog의 [Joyful Jungle](https://opengameart.org/content/joyful-jungle)과 [Sky Blue Street Climax](https://opengameart.org/content/sky-blue-street)입니다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)으로 공개된 두 곡의 음량을 조절하고 MP3로 재인코딩했습니다.
 - Pokémon 및 관련 캐릭터와 이미지의 권리는 각 권리자에게 있습니다. 이 프로젝트는 공식 제품이 아니며 Nintendo, Creatures, GAME FREAK 및 The Pokémon Company와 제휴 관계가 없습니다.
 - 게임 규칙은 John D. Clair의 보드게임 *Ready Set Bet*에서 영감을 받았습니다.
 - [Pokémon Showdown 트레이너 스프라이트](https://play.pokemonshowdown.com/sprites/trainers/) 중 풍과 란, 단델, 볼가이, 채두, 어니언은 **Brumirage**가, 릴리에와 글라디오는 **Beliot419**가 제작했습니다.
 - [PMDCollab / SpriteCollab](https://github.com/PMDCollab/SpriteCollab/tree/master/portrait) 포켓몬 초상화 · CHUNSOFT, 0palite, baronessfaron, Deltex12, Emmuffin, JemDragons, JFain, LT, Top_Kec, G〜 · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+- [PMDCollab / SpriteCollab](https://github.com/PMDCollab/SpriteCollab/tree/master/sprite) 단상 포즈와 점프 동작 · CHUNSOFT, baronessfaron, bwappi, Grimlin, Emboarger, 199989579682414592. 정면과 대각선 프레임을 추려 단상에 맞게 점프 높이를 조정했습니다. [원본별 크레딧 및 이용 조건](https://github.com/PMDCollab/SpriteCollab) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 - PeerJS와 물리 엔진의 라이선스 고지는 `index.html`에 포함되어 있습니다.
