@@ -741,11 +741,15 @@ main{grid-template-rows:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)
   --chat-right:calc(env(safe-area-inset-right,0px) / var(--game-scale));
   grid-row:1;min-width:0;display:flex;align-items:center;margin:5px 7px 1px;padding:0 2px;gap:2px;border:1px solid #c6b995;border-radius:12px;background:#fffdf4;color:#456955;box-shadow:inset 0 1px 2px #59391912}
 #raceChat[hidden]{display:none}
-/* Keep the tray, input and history in their grid rows. Let the keyboard drive
-   the row height directly instead of starting a new swipe transition per frame. */
+/* Only animate the camera row. Browser scroll compensation must stay synchronous. */
 html.typing-chat{overflow:clip}
-html.typing-chat main{translate:0 var(--chat-pan,0px)}
-html.typing-chat .boards.switching{transition:none}
+html.typing-chat main{translate:0 var(--chat-pan,0px);transform:translateY(var(--chat-crop,0px))}
+html.typing-chat.pinned-chat,html.typing-chat.pinned-chat body{overflow:hidden;overscroll-behavior:none}
+html.typing-chat.pinned-chat main{position:fixed;inset:0 0 auto}
+@media(prefers-reduced-motion:no-preference){
+  html.typing-chat main{transition:transform .32s cubic-bezier(.32,.12,.26,1)}
+  html.typing-chat .boards{transition:grid-template-rows .32s cubic-bezier(.32,.12,.26,1)}
+}
 #raceChat:focus-within{border-color:#277257;box-shadow:0 0 0 1px #277257}
 #raceChat #chatInput{margin:0;width:0;min-width:0;flex:1 1 0;border:0;background:transparent;color:#193d31;font:inherit;font-size:16px;line-height:1.25;outline:0;padding:7px 0}
 #raceChat #chatInput::placeholder,#raceChat #chatInput[contenteditable]:empty:before{font-size:13px;color:#6b786b}
@@ -1309,8 +1313,10 @@ function fitGame(){
     // Rebase on rotation or a change in foldable screen width.
     chatViewport.width=width;
     chatViewport.height=innerHeight;
-    document.documentElement.style.setProperty('--chat-screen',innerHeight+'px');
   }
+  // A zoomed WebKit body already scales viewport units. Use explicit screen
+  // pixels so the grid divides by gameScale only once, including on iPad.
+  document.documentElement.style.setProperty('--chat-screen',innerHeight+'px');
   const widthScale=width<minGameWidth?width/minGameWidth:Math.max(1,width/390);
   const heightLimit=Math.min(Math.max(.7,innerHeight/500),Math.max(1.12,innerHeight/680));
   gameScale=CSS.supports('zoom','2')?Math.min(widthScale,heightLimit):1;
@@ -2161,7 +2167,7 @@ const translations={
   '균형형':'Balanced','연속 보너스':'Streaks','분산 투자':'Diversifies','인기픽 추종':'Popular picks','후반 승부':'Late bets','역전 후보':'Comebacks'
 };
 function ui(text){return english?(translations[text]??text):text}
-// Use a plain-text editor to avoid mobile form-fill shortcuts in chat.
+// Use plain text for mobile chat. The browser can still show its own AutoFill controls.
 // Keep the native input on desktop and as a fallback for older mobile browsers.
 const originalChatInput=document.getElementById('chatInput');
 const chatLimitChars=originalChatInput.maxLength;
@@ -6022,10 +6028,16 @@ function myself(){return room&&members().find(p=>p.id===me)}
 // Chat travels once through the host, outside the saved race and room snapshots.
 const raceChat=byId('raceChat'),chatInput=byId('chatInput'),chatFeed=byId('chatFeed');
 const chatSend=raceChat.querySelector('button[type=submit]');
-// Overlay only for chat. Other fields, including nickname editing, retain native behavior.
-const chatKeyboard=navigator.virtualKeyboard,chatWindow=window.visualViewport;
-// Reserve the old iPhone AutoFill strip only for the native input fallback.
-const chatAccessoryGap=chatInput===originalChatInput&&/iPhone|iPod/.test(navigator.userAgent)?40:0;
+// Android Chrome can report the navigation inset as the keyboard's top
+// in overlay mode. Keep resizes-visual there and use the visible viewport.
+const chatKeyboard=android?null:navigator.virtualKeyboard,chatWindow=window.visualViewport;
+// iPhone Chrome may float its AutoFill buttons above even a plaintext editor.
+// Installed apps do not have Chrome's toolbar.
+const installedGame=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const iphoneChrome=/CriOS\//.test(navigator.userAgent)&&/iPhone|iPod/.test(navigator.userAgent);
+const nativeAccessory=chatInput===originalChatInput&&/iPhone|iPod/.test(navigator.userAgent);
+// Safari's compact address pill straddles the lower edge of the visual viewport.
+const compactAddress=/iPhone|iPod/.test(navigator.userAgent)&&/Version\/26\..*Safari\//.test(navigator.userAgent);
 function positionComposer(){
   if(!chatViewport)return;
   const rect=raceChat.getBoundingClientRect();
@@ -6038,45 +6050,96 @@ function positionComposer(){
   // Temporarily fill all space above the keyboard without changing the swipe step.
   // The distance from the track edge to the input bottom includes tray height,
   // theme-specific margins and borders, and is invariant as the first row shrinks.
-  const bottom=overlay?Math.min(visibleHeight,kb.top-visibleTop):visibleHeight-chatAccessoryGap;
-  const available=bottom-(rect.bottom-board.getBoundingClientRect().bottom);
+  const bottom=overlay?Math.min(visibleHeight,kb.top-visibleTop):visibleHeight-chatViewport.accessory;
+  // Safari can return unzoomed DOMRects. Convert the measured tray and
+  // composer to the same coordinate space as the visible viewport.
+  const track=board.getBoundingClientRect();
+  const rectScale=document.documentElement.clientWidth/track.width;
+  const available=bottom-(rect.bottom-track.bottom)*rectScale;
   const minimum=MIN_TRACK_HEIGHT*Math.min(1,gameScale);
-  const trackHeight=keyboardOpen?Math.max(minimum,Math.floor(available))/gameScale:null;
+  const trackHeight=keyboardOpen&&!chatViewport.restoring?Math.max(minimum,Math.floor(available))/gameScale:null;
+  if(chatViewport.closing&&!keyboardOpen)restoreComposer();
   if(trackHeight!==chatViewport.trackHeight){
     chatViewport.trackHeight=trackHeight;
     if(trackHeight===null)boards.style.removeProperty('--chat-track-height');
     else boards.style.setProperty('--chat-track-height',trackHeight+'px');
   }
-  // Compensate for browser panning. On very short landscape screens, crop
-  // the top of the whole view only after the camera reaches its minimum.
-  const pan=keyboardOpen?(Math.max(0,window.scrollY+visibleTop)-Math.max(0,minimum-available))/gameScale:0;
+  // iOS can report the same pan in both scrollY and offsetTop. Measure the
+  // untransformed page once so an already stationary app stays at the top.
+  const browserPan=Math.max(0,chatViewport.pinned?-document.body.getBoundingClientRect().top:(chatWindow?.pageTop??window.scrollY));
+  // On short landscape screens, slide the excess out with the tray. Keep
+  // native browser scroll compensation independent of that animation.
+  const crop=trackHeight===null?0:Math.min(0,available-minimum)/gameScale;
+  if(crop!==chatViewport.crop){
+    chatViewport.crop=crop;
+    document.documentElement.style.setProperty('--chat-crop',crop+'px');
+  }
+  const pan=browserPan*rectScale/gameScale;
   if(pan!==chatViewport.pan){
     chatViewport.pan=pan;
     document.documentElement.style.setProperty('--chat-pan',pan+'px');
   }
 }
 const composerLayout=new ResizeObserver(positionComposer);
+// Prevent Safari from scrolling the entire game to center the caret on
+// first tap. Once focused, leave cursor placement and selection native.
+if(touchApple)chatInput.addEventListener('touchend',e=>{
+  if(!e.cancelable||e.touches.length||document.activeElement===chatInput)return;
+  e.preventDefault();
+  chatInput.focus({preventScroll:true});
+},{passive:false});
 chatInput.addEventListener('focus',()=>{
-  if(chatViewport||(!navigator.maxTouchPoints&&matchMedia('(pointer:fine)').matches))return;
-  const height=document.querySelector('main').getBoundingClientRect().height;
-  chatViewport={width:document.documentElement.clientWidth,height,trackHeight:null,pan:0,overlay:chatKeyboard?.overlaysContent};
+  if(chatViewport){
+    clearTimeout(chatViewport.cleanup);
+    chatViewport.closing=chatViewport.restoring=false;
+    positionComposer();
+    return;
+  }
+  if(!navigator.maxTouchPoints&&matchMedia('(pointer:fine)').matches)return;
+  const height=innerHeight;
+  chatViewport={width:document.documentElement.clientWidth,height,installed:installedGame(),trackHeight:null,pan:0,overlay:chatKeyboard?.overlaysContent};
   document.documentElement.style.setProperty('--chat-screen',height+'px');
+  chatViewport.pinned=touchApple||android||chatViewport.installed;
+  chatViewport.accessory=chatViewport.installed?0:iphoneChrome?44:nativeAccessory?40:compactAddress?16:0;
+  document.documentElement.classList.toggle('pinned-chat',chatViewport.pinned);
   document.documentElement.classList.add('typing-chat');
   if(chatKeyboard)chatKeyboard.overlaysContent=true;
-  for(const node of [board,diceTray,raceChat])composerLayout.observe(node);
+  for(const node of [diceTray,raceChat])composerLayout.observe(node);
   positionComposer();
 });
 chatInput.addEventListener('blur',()=>{
   if(!chatViewport)return;
+  chatViewport.closing=true;
+  // WebKit can suspend rendering during dismissal. Start the return slide
+  // when the viewport grows again, with a fallback for missing resize events.
+  chatViewport.cleanup=setTimeout(restoreComposer,450);
+  positionComposer();
+});
+function restoreComposer(){
+  if(!chatViewport?.closing||chatViewport.restoring)return;
+  chatViewport.restoring=true;
+  clearTimeout(chatViewport.cleanup);
+  chatViewport.trackHeight=null;
+  chatViewport.crop=0;
+  document.documentElement.style.removeProperty('--chat-crop');
+  boards.style.removeProperty('--chat-track-height');
+  // An unchanged grid or reduced motion may not emit transitionend.
+  chatViewport.cleanup=setTimeout(finishComposer,reduce.matches?0:420);
+}
+boards.addEventListener('transitionend',e=>{
+  if(e.target===boards&&e.propertyName==='grid-template-rows')finishComposer();
+});
+function finishComposer(){
+  if(!chatViewport?.restoring)return;
+  clearTimeout(chatViewport.cleanup);
   composerLayout.disconnect();
   if(chatKeyboard)chatKeyboard.overlaysContent=chatViewport.overlay;
   chatViewport=null;
   boards.style.removeProperty('--chat-track-height');
-  document.documentElement.classList.remove('typing-chat');
-  document.documentElement.style.removeProperty('--chat-screen');
+  document.documentElement.classList.remove('typing-chat','pinned-chat');
   document.documentElement.style.removeProperty('--chat-pan');
   fitGame();
-});
+}
 for(const target of [window,chatWindow])target?.addEventListener('resize',positionComposer);
 for(const target of [window,chatWindow])target?.addEventListener('scroll',positionComposer,{passive:true});
 chatKeyboard?.addEventListener('geometrychange',positionComposer);
