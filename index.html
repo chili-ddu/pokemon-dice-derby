@@ -1299,12 +1299,64 @@ html:lang(en) .rule-page{word-break:normal}
 #seats li small.not-ready{color:#a74216;font-weight:800}
 :root[data-theme=stadium] #seats li small.not-ready{color:#ffd184}
 :root:is([data-theme=stadium],[data-theme=league]) .inHall #hallAction:disabled{background:#35435a;border-color:#a1b3c8;box-shadow:0 2px #0a1531;color:#f1f4ff;filter:none}
+/* In wide layouts the two play areas share the same baseline above chat.
+   Keep the same editor, scroll container and chip buttons across rotations. */
+#marketPane{display:contents}
+.split .boards{
+  /* 85% of the left column, preserving the tray artwork's 390 × 126 viewBox. */
+  --tray-ratio:calc(390 / 126);
+  --tray-height:min(calc(42.5cqw / var(--tray-ratio)),max(62px,calc((100% - 48px)*.39)));
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr) var(--tray-height) auto auto;
+  padding-bottom:var(--keyboard-space,0px);
+  transition:none;
+}
+.split #track{grid-area:1/1;min-width:0;touch-action:manipulation}
+.split #diceTray{
+  grid-area:2/1;justify-self:center;height:100%;aspect-ratio:var(--tray-ratio);
+  cursor:default;touch-action:manipulation;
+}
+.split #swipeCue{display:none}
+.split .inHall #hallAction:not([hidden]){
+  align-self:center;margin-bottom:0;translate:0 57%;min-width:0;width:auto;
+  aspect-ratio:calc(var(--tray-ratio) * .41 / .34);font-size:clamp(13px,1.9cqw,18px);
+}
+@container (max-height:90px){
+  .split #diceBox{grid-template-columns:1.1fr repeat(7,minmax(0,1fr)) 1.45fr;gap:1px}
+  .split .roll-slot{grid-template-rows:25% 30% 1fr}
+  .split .roll-slot b{font-size:min(10px,13cqh)}
+  .split .roll-slot:last-child b{font-size:min(9px,11.5cqh)}
+  .split .roll-slot b::after{height:1px}
+  .split .roll-count{min-width:12px;height:12px;font-size:9px}
+}
+.split #betBody{display:contents}
+.split #raceChat{grid-area:4/1/5/3}
+.split #lobby,.split #spotList{grid-area:1/2/4/3;min-width:0;min-height:0}
+.split #marketPane{border-inline:inherit}
+.split #chipCounts{grid-area:3/1;min-width:0}
+.split #spotList{border-inline:inherit;padding-left:0;visibility:visible;transition:none}
+/* When the keyboard leaves very little height, share the right side again. */
+.split .inHall .short-chat #hallAction:not([hidden]){font-size:11px;white-space:nowrap}
+.split .inHall .short-chat #hallAction::before,.split .inHall .short-chat #hallAction::after{display:none}
+.split .short-chat #marketPane{
+  grid-area:1/2/4/3;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);
+  min-height:0;background:inherit;overflow:hidden;
+}
+.split .short-chat #chipCounts{grid-area:1/1}
+.split .short-chat #spotList{grid-area:2/1;border-inline:0}
+.split #diceTray[aria-valuenow="2"]~#betBody #spotList{visibility:visible;pointer-events:auto;transition:none}
+.split .boards:has(#tokenPicker:not([hidden])) :is(#spotList,#chipCounts,#raceChat){filter:blur(1.5px)}
+.split #chatHistory{grid-area:1/1/3/2}
+.split .boards.switching{transition:none}
+@media(prefers-reduced-motion:no-preference){
+  html.split.typing-chat .boards{transition:padding-bottom .32s cubic-bezier(.32,.12,.26,1)}
+}
 </style>
 <script>
 // Scale controls with width, reserving vertical room for bets on short screens.
 const minGameWidth=320;
 document.documentElement.style.setProperty('--min-game-width',minGameWidth+'px');
-let gameScale=1,chatViewport=null;
+let gameScale=1,chatViewport=null,splitView=false;
 function fitGame(){
   // Below the minimum layout width, fit the whole board without losing the outer columns.
   const width=document.documentElement.clientWidth;
@@ -1317,9 +1369,13 @@ function fitGame(){
   // A zoomed WebKit body already scales viewport units. Use explicit screen
   // pixels so the grid divides by gameScale only once, including on iPad.
   document.documentElement.style.setProperty('--chat-screen',innerHeight+'px');
-  const widthScale=width<minGameWidth?width/minGameWidth:Math.max(1,width/390);
+  // Use the unfolded window, not the temporary area above the keyboard.
+  splitView=(width>=2*minGameWidth&&width>=innerHeight*.8)||(width>=560&&width>innerHeight);
+  document.documentElement.classList.toggle('split',splitView);
+  const paneWidth=splitView?width/2:width;
+  const widthScale=paneWidth<minGameWidth?paneWidth/minGameWidth:Math.max(1,paneWidth/390);
   const heightLimit=Math.min(Math.max(.7,innerHeight/500),Math.max(1.12,innerHeight/680));
-  gameScale=CSS.supports('zoom','2')?Math.min(widthScale,heightLimit):1;
+  gameScale=CSS.supports('zoom','2')?Math.min(widthScale,splitView?Math.max(1,heightLimit):heightLimit):1;
   document.documentElement.style.setProperty('--game-scale',gameScale);
 }
 fitGame();
@@ -1596,6 +1652,7 @@ window.addEventListener('resize',fitGame);
       <input id="chatInput" aria-label="채팅 메시지" placeholder="채팅 입력" maxlength="40" autocomplete="off" enterkeyhint="send">
       <button type="submit" aria-label="보내기" disabled><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l18 8-18 8 3-8zM6 12h15"/></svg></button>
     </form>
+    <div id="marketPane">
     <div id="chipCounts" role="group" aria-label="참가자별 남은 베팅 칩" hidden></div>
     <div id="spotList" role="region" aria-label="베팅칸" tabindex="0">
       <section class="market-section">
@@ -1621,6 +1678,7 @@ window.addEventListener('resize',fitGame);
         </svg>로켓단의 제안</span><small>카드당 1인 1회</small></h2>
         <div id="finishes"></div>
       </section>
+    </div>
     </div>
   </section>
 <div id="tokenPicker" hidden>
@@ -1735,8 +1793,8 @@ window.addEventListener('resize',fitGame);
         <p lang="en">Every second consecutive roll for the same Pokémon (2nd, 4th and so on) adds a bonus to its normal one-space move.</p>
         <div class="rule-bonuses"></div>
         <h4>화면 조작</h4>
-        <p lang="ko">경기장이나 주사위판을 위로 밀면 베팅판이, 아래로 밀면 경기장이 커져. 간소맵을 누르면 트랙 전체가 보여.</p>
-        <p lang="en">Swipe up on the track or dice tray for more betting space, or down for more track. Tap the minimap to see the entire course.</p>
+        <p lang="ko">세로 화면에서는 경기장이나 주사위판을 위아래로 밀어 크기를 조절해. 넓은 화면에서는 오른쪽 베팅판을 스크롤해. 간소맵을 누르면 트랙 전체가 보여.</p>
+        <p lang="en">Swipe vertically on the track or dice tray to resize it in portrait. On wide screens, scroll the bets on the right. Tap the minimap to see the entire course.</p>
       </section>
     </div>
     <nav class="rule-nav" aria-label="설명 페이지 선택"></nav>
@@ -5035,7 +5093,7 @@ for(const event of ['transitionrun','transitionend','transitioncancel']){
 }
 // Target the real end of the grid, including chat margins and one or two rows of hands.
 const panelResize=new ResizeObserver(()=>{
-  if(document.body.classList.contains('inHall'))return;
+  if(splitView||document.body.classList.contains('inHall'))return;
   const reserved=spotList.getBoundingClientRect().top-panel.getBoundingClientRect().top;
   boards.style.setProperty('--panel-base',reserved/gameScale+'px');
 });
@@ -5054,7 +5112,7 @@ function betBoardReadOnly(){
   return match.closed&&!match.eligible(match.players[mySeat()]);
 }
 function syncTrayInput(){
-  diceTray.inert=document.body.classList.contains('inHall')||!byId('chatHistory').hidden;
+  diceTray.inert=splitView||document.body.classList.contains('inHall')||!byId('chatHistory').hidden;
   if(diceTray.inert)swipe=null;
 }
 function setTrayStep(step,animate=false,{autoClose=false}={}){
@@ -5086,6 +5144,7 @@ function enterRaceLayout(){
   setTrayStep(1);
   frameTrack();
 }
+window.addEventListener('resize',syncTrayInput);
 // One completed vertical swipe advances one stop, regardless of its length.
 for(const surface of [board,diceTray]){
   surface.onpointerdown=e=>{
@@ -5269,7 +5328,7 @@ function paintChipCounts(){
       return button;
     }));
   }
-  else if(!reduce.matches&&trayStep!==2&&!document.hidden&&match.phase==='running'){
+  else if(!reduce.matches&&(splitView||trayStep!==2)&&!document.hidden&&match.phase==='running'){
     seatOrder.forEach((i,pos)=>{
       const stack=strip.children[pos].firstElementChild;
       if(i===mine||stack.childElementCount<=remaining[i])return;
@@ -5301,7 +5360,7 @@ function collapseAfterPicker(){
   // Return paths use the current board coordinates, including chips already on their way back.
   const returning=Array.from(boards.querySelectorAll(':scope > .travelling-card, :scope > .returning-chip'))
     .flatMap(node=>node.getAnimations().map(animation=>animation.finished));
-  const lower=()=>setTrayStep(2,true,{autoClose:true});
+  const lower=()=>{if(!splitView)setTrayStep(2,true,{autoClose:true})};
   if(!returning.length){lower();return}
   const pending=pendingCollapse=Promise.allSettled(returning);
   pending.then(()=>{
@@ -6053,11 +6112,19 @@ function positionComposer(){
   const bottom=overlay?Math.min(visibleHeight,kb.top-visibleTop):visibleHeight-chatViewport.accessory;
   // Safari can return unzoomed DOMRects. Convert the measured tray and
   // composer to the same coordinate space as the visible viewport.
-  const track=board.getBoundingClientRect();
-  const rectScale=document.documentElement.clientWidth/track.width;
+  const track=board.getBoundingClientRect(),bounds=boards.getBoundingClientRect();
+  const rectScale=document.documentElement.clientWidth/bounds.width;
   const available=bottom-(rect.bottom-track.bottom)*rectScale;
   const minimum=MIN_TRACK_HEIGHT*Math.min(1,gameScale);
-  const trackHeight=keyboardOpen&&!chatViewport.restoring?Math.max(minimum,Math.floor(available))/gameScale:null;
+  const adjusting=keyboardOpen&&!chatViewport.restoring;
+  // Shrink both columns together while leaving their shared chat row intact.
+  const space=splitView&&adjusting?Math.max(0,bounds.height*rectScale-bottom)/gameScale:0;
+  boards.classList.toggle('short-chat',space>0&&bottom/gameScale<255);
+  if(space!==chatViewport.space){
+    chatViewport.space=space;
+    boards.style.setProperty('--keyboard-space',space+'px');
+  }
+  const trackHeight=!splitView&&adjusting?Math.max(minimum,Math.floor(available))/gameScale:null;
   if(chatViewport.closing&&!keyboardOpen)restoreComposer();
   if(trackHeight!==chatViewport.trackHeight){
     chatViewport.trackHeight=trackHeight;
@@ -6120,14 +6187,16 @@ function restoreComposer(){
   chatViewport.restoring=true;
   clearTimeout(chatViewport.cleanup);
   chatViewport.trackHeight=null;
-  chatViewport.crop=0;
+  chatViewport.crop=chatViewport.space=0;
+  boards.classList.remove('short-chat');
+  boards.style.removeProperty('--keyboard-space');
   document.documentElement.style.removeProperty('--chat-crop');
   boards.style.removeProperty('--chat-track-height');
   // An unchanged grid or reduced motion may not emit transitionend.
   chatViewport.cleanup=setTimeout(finishComposer,reduce.matches?0:420);
 }
 boards.addEventListener('transitionend',e=>{
-  if(e.target===boards&&e.propertyName==='grid-template-rows')finishComposer();
+  if(e.target===boards&&e.propertyName===(splitView?'padding-bottom':'grid-template-rows'))finishComposer();
 });
 function finishComposer(){
   if(!chatViewport?.restoring)return;
@@ -6135,6 +6204,8 @@ function finishComposer(){
   composerLayout.disconnect();
   if(chatKeyboard)chatKeyboard.overlaysContent=chatViewport.overlay;
   chatViewport=null;
+  boards.classList.remove('short-chat');
+  boards.style.removeProperty('--keyboard-space');
   boards.style.removeProperty('--chat-track-height');
   document.documentElement.classList.remove('typing-chat','pinned-chat');
   document.documentElement.style.removeProperty('--chat-pan');
