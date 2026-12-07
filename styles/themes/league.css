@@ -1,0 +1,19 @@
+#hallAction span{
+  --start-ink:#a96708;--idle-ink:#282359;--ready-ink:#8e520a;--slant:-8deg;
+  font-family:Georgia,"Times New Roman",serif;font-size:min(42px,24.4cqw);letter-spacing:.005em;
+  -webkit-text-stroke:.105em #fff5cc;
+}
+:root{--deep:#172044;--head:#202c55;--trim:#ffd881;--shine:#fff2b5;--rim:#bb904d;--paper:#fffdf7;--ink:#202948;--line:#dfd8c8;--sub:#655c55;--blank:#c5b894;--tint:#ececf5;--action:#313e70;--red:#a13848;--pink:#f9e7e3;--card:white}
+#myRecords,#introCaption,.onair,#mapView{border-radius:15px;box-shadow:0 0 0 1px #1e2445,0 3px 4px #0004}
+#myRecords{padding-inline:12px 14px}.onair b{background:#a5213a}
+.roll-slot b{border-radius:6px;color:#ffefb8;background:linear-gradient(#303c6f,#141c42)}
+#hallSheet{border-radius:12px;border:2px solid #d5b165}
+.mark{width:30%;bottom:15px;right:6%;opacity:.21;color:#bb9247}
+#hallRoster h2{color:#ffedbe;border-bottom:2px solid #d5b165}
+#hallRoster h2:last-of-type{border-left-color:#e6be6a77}
+.bot-label{background:#f7ebce;color:#775212}
+.market-title .sig{color:#a57b36}
+.market-title:after{content:"";flex:1;background:linear-gradient(90deg,#dfc686,transparent);height:1px;margin-left:5px}
+.rank-heading .show{background:#eadfd4;color:#633327}.rank-heading .place{background:#d8e2f5;color:#233d68}.rank-heading .win{background:#ffe19a;color:#6a410c}
+.rank-bet .spot[data-limit="3"]{background:#fcf5ee;border-color:#d8bca2}.rank-bet .spot[data-limit="2"]{background:#f0f5ff;border-color:#bdcde1}.rank-bet .spot[data-limit="1"]{background:#fff7df;border-color:#dbbb72}
+.rank-bet .spot[data-limit="3"] .payout{color:#8f5133}

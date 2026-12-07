@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual"><meta name="theme-color" content="#173b32">
+<title>Pokémon Dice Derby | 2~8인 무료 온라인 주사위 게임</title>
+<meta name="description" content="친구와 링크로 바로 즐기는 무료 포켓몬 팬 게임. 주사위로 달리는 포켓몬 9마리의 순위를 예측하고, 트레이너 카드를 골라 4경기 누적 점수로 겨뤄 보세요. 봇 대전과 실시간 관전도 가능해요.">
+<link rel="canonical" href="https://chili-ddu.github.io/pokemon-dice-derby/">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon.png" sizes="180x180" type="image/png">
+<link rel="apple-touch-icon" href="./icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://chili-ddu.github.io/pokemon-dice-derby/">
+<meta property="og:title" content="Pokémon Dice Derby | 2~8인 무료 온라인 주사위 게임">
+<meta property="og:description" content="피카츄와 꼬부기, 누가 먼저 들어올까? 친구들과 9마리의 순위를 예측하고 4경기 누적 점수로 겨뤄 보세요. 가입 없이 즐기는 비공식 팬 게임입니다.">
+<meta property="og:image" content="https://chili-ddu.github.io/pokemon-dice-derby/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="피카츄, 꼬부기, 파이리가 트랙을 달리는 Pokémon Dice Derby">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pokémon Dice Derby | 2~8인 무료 온라인 주사위 게임">
+<meta name="twitter:description" content="친구들과 포켓몬 9마리의 순위를 예측해 보세요. 가입 없이 플레이하고 실시간으로 관전할 수 있는 비공식 팬 게임입니다.">
+<meta name="twitter:image" content="https://chili-ddu.github.io/pokemon-dice-derby/share.png">
+<meta name="twitter:image:alt" content="피카츄, 꼬부기, 파이리가 트랙을 달리는 Pokémon Dice Derby">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Pokémon Dice Derby",
+  "alternateName":"포켓몬 다이스 더비",
+  "url":"https://chili-ddu.github.io/pokemon-dice-derby/",
+  "image":"https://chili-ddu.github.io/pokemon-dice-derby/share.png",
+  "description":"주사위에 따라 달리는 포켓몬 9마리의 순위를 예측하고 4경기 누적 점수로 겨루는 비공식 무료 팬 게임입니다.",
+  "inLanguage":["ko","en"],
+  "gamePlatform":"Web browser",
+  "numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":8},
+  "isAccessibleForFree":true
+}
+</script>
+<link rel="stylesheet" href="./styles/stadium.css">
+<link rel="stylesheet" href="./styles/bets.css">
+<link rel="stylesheet" href="./styles/lobby.css">
+<link rel="stylesheet" href="./styles/cards-chat.css">
+<link rel="stylesheet" href="./styles/themes/dex.css" data-themes="dex" media="not all">
+<link rel="stylesheet" href="./styles/themes/picnic.css" data-themes="picnic" media="not all">
+<link rel="stylesheet" href="./styles/themes/shared.css" data-themes="stadium league" media="not all">
+<link rel="stylesheet" href="./styles/themes/stadium.css" data-themes="stadium" media="not all">
+<link rel="stylesheet" href="./styles/themes/league.css" data-themes="league" media="not all">
+<link rel="stylesheet" href="./styles/dialogs.css">
+<link rel="stylesheet" href="./styles/landscape.css">
+  <script type="module" crossorigin src="./assets/index-BPyw1fYf.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/editor-L_tccIJ1.js">
+</head>
+<body class="inHall booting">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="daisy" viewBox="0 0 24 24"><g fill="#fffefa" stroke="#b88538" stroke-width="1.25" stroke-linejoin="round"><path d="M8.5 8C6 0 18 0 15.5 8 23 3 26 14 18 14 25 20 14 26 12 18 9 26-1 20 6 14-2 14 1 3 8.5 8Z"/><circle cx="12" cy="12.5" r="4.2" fill="#ffcf45"/></g></symbol>
+<symbol id="leafy" viewBox="0 0 24 24"><path d="M11 22C12 11 3 6 2 3 1 13 4 17 11 17M12 16Q10 4 23 3Q23 16 12 16" fill="#8bc872" stroke="#3b7f54" stroke-linejoin="round" stroke-width="1.5"/><path d="M18 9 12 16 6 10m6 6v5" stroke="#397954" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="berry" viewBox="0 0 24 24"><path d="M12 22C9 22 2 14 3 9Q4 3 12 6Q20 3 21 9C22 14 15 22 12 22Z" fill="#fa735e" stroke="#ae4634" stroke-width="1.3"/><path d="M11 6 9 1 13 4 18 2 16 6 20 8 14 8 12 11 10 8H4L8 6 6 3Z" fill="#76ba5b" stroke="#437a46" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 11v1m10-1v1m-5 1v1m-3 1v1m6-1v1m-3 1v1" stroke="#fff4bc" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="garden" viewBox="0 0 42 36"><g stroke="#427d43" stroke-width="1.3" fill="#83bb62" stroke-linejoin="round"><path d="M19 31Q5 31 1 14Q13 15 19 31ZM18 30Q11 13 22 2Q29 16 18 30ZM21 31Q25 16 41 19Q37 33 21 31Z"/></g><use href="#daisy" x="2" y="7" width="23" height="23"/><use href="#berry" x="16" y="13" width="22" height="22"/></symbol>
+</defs></svg><template id="themeFlowers"><svg viewBox="0 0 42 36"><use href="#garden"/></svg></template>
+<template id="art-dex">
+<svg id="swipeCue" viewBox="0 0 20 30" aria-hidden="true">
+      <rect x=".75" y=".75" width="18.5" height="28.5" rx="7" fill="#243047" stroke="#ffffff" stroke-width="1.5"/>
+      <g stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="both-ways" d="M5.7 11 10 6.7l4.3 4.3M5.7 19l4.3 4.3 4.3-4.3"/>
+        <path class="one-way" d="M10 8.5v13m-4.7-4.7 4.7 4.7 4.7-4.7"/>
+      </g>
+    </svg>
+<svg class="tray-shell" viewBox="0 0 390 126" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x2="0" y2="1">
+          <stop stop-color="#ff9a9c"/><stop offset=".18" stop-color="#fa324a"/>
+          <stop offset=".84" stop-color="#d01031"/><stop offset="1" stop-color="#fc3646"/>
+        </linearGradient>
+        <linearGradient id="inside" x2="0" y2="1">
+          <stop stop-color="#953047"/><stop offset="1" stop-color="#421d34"/>
+        </linearGradient>
+        <radialGradient id="felt" cx=".5" cy=".67" r=".69">
+          <stop stop-color="#d6f6ff"/><stop offset=".78" stop-color="#a9def9"/><stop offset="1" stop-color="#85c5ea"/>
+        </radialGradient>
+        <linearGradient id="shade" x2="0" y2="1">
+          <stop stop-color="#1a405788"/><stop offset=".18" stop-color="#10426a22"/><stop offset=".7" stop-color="#12486a00"/><stop offset="1" stop-color="#166aa73b"/>
+        </linearGradient>
+        <pattern id="weave" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#3681b2" stroke-opacity=".28" stroke-width=".8"/></pattern>
+        <path id="feltPlane" d="M27 28H363L377 113H13Z"/>
+      </defs>
+      <path d="M3 115H387V121Q387 125 382 125H8Q3 125 3 121Z" fill="#c11839" stroke="#a61232"/>
+      <path d="M18 2H372Q376 2 377 7L388 114Q389 119 383 119H7Q1 119 2 114L13 7Q14 2 18 2Z M27 28H363L377 113H13Z" fill-rule="evenodd" fill="url(#wood)" stroke="#521e36" stroke-width="1.6"/>
+      <path d="M17 6H373L363 28H27Z" fill="url(#inside)"/>
+      <path d="M17 6L27 28L13 113H7Z" fill="#941931"/>
+      <path d="M373 6L363 28L377 113H383Z" fill="#82172d"/>
+      <path d="M17 6H373M7 113L17 6M383 113L373 6" fill="none" stroke="#ff8594" stroke-width="1.2"/>
+      <path d="M17 6L27 28M373 6L363 28" stroke="#49162b" stroke-width="1.3"/>
+      <use href="#feltPlane" fill="url(#felt)"/><use href="#feltPlane" fill="url(#weave)"/>
+      <use href="#feltPlane" fill="url(#shade)" stroke="#192c43" stroke-width="1.3"/>
+      <path d="M32 33H358L370 107H20Z" stroke="#ffffff" stroke-opacity=".29" fill="none" stroke-dasharray="3 3" stroke-width=".8"/>
+      <g opacity=".24" fill="none" stroke="#fff" stroke-width="6"><circle cx="195" cy="72" r="34"/><path d="M161 72H182M208 72H229"/><circle cx="195" cy="72" r="11"/></g>
+      <path d="M7 113H383L386 118H4Z" fill="#ee2940"/>
+      <path d="M7 114H383M13 120H377" fill="none" stroke="#ff8594" stroke-width="1.3"/>
+      <path d="M9 116H381" stroke="#921036" stroke-width=".7"/>
+    </svg>
+</template>
+<template id="art-picnic">
+<svg id="swipeCue" viewBox="0 0 20 30" aria-hidden="true">
+      <rect x=".75" y=".75" width="18.5" height="28.5" rx="7" fill="#387964" stroke="#fff9d8" stroke-width="1.5"/>
+      <g stroke="#fffce3" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="both-ways" d="M5.7 11 10 6.7l4.3 4.3M5.7 19l4.3 4.3 4.3-4.3"/>
+        <path class="one-way" d="M10 8.5v13m-4.7-4.7 4.7 4.7 4.7-4.7"/>
+      </g>
+    </svg>
+<svg class="tray-shell" viewBox="0 0 390 126" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x2="0" y2="1">
+          <stop stop-color="#ffe397"/><stop offset=".18" stop-color="#ecb661"/>
+          <stop offset=".84" stop-color="#c6813a"/><stop offset="1" stop-color="#ffd980"/>
+        </linearGradient>
+        <linearGradient id="inside" x2="0" y2="1">
+          <stop stop-color="#c28442"/><stop offset="1" stop-color="#99562e"/>
+        </linearGradient>
+        <radialGradient id="felt" cx=".5" cy=".67" r=".69">
+          <stop stop-color="#fffdf0"/><stop offset=".78" stop-color="#fff9df"/><stop offset="1" stop-color="#f7e1ba"/>
+        </radialGradient>
+        <linearGradient id="shade" x2="0" y2="1">
+          <stop stop-color="#75321b75"/><stop offset=".18" stop-color="#8d45121a"/><stop offset=".7" stop-color="#c6712400"/><stop offset="1" stop-color="#a9692e33"/>
+        </linearGradient>
+        <pattern id="braid" width="12" height="9" patternUnits="userSpaceOnUse"><path d="m-6 8 6-6 6 6 6-6 6 6" fill="none" stroke="#92512b" stroke-width="1.4"/><path d="m-6 9 6-6 6 6 6-6 6 6" fill="none" stroke="#ffe5a1" stroke-width="1.8"/></pattern>
+        <pattern id="weave" width="22" height="22" patternUnits="userSpaceOnUse">
+          <path d="M0 5.5h22M5.5 0v22" stroke="#f47361" stroke-width="11" stroke-opacity=".29" fill="none" style="mix-blend-mode:multiply"/>
+          <rect width="11" height="11" fill="#ed7358" opacity=".14"/><path d="M0 0H22V22" stroke="#fffbdf" stroke-width="1" opacity=".6" fill="none"/>
+        </pattern>
+        <path id="feltPlane" d="M27 28H363L377 113H13Z"/>
+      </defs>
+      <path d="M3 115H387V121Q387 125 382 125H8Q3 125 3 121Z" fill="#b4743d" stroke="#694129"/>
+      <path d="M18 2H372Q376 2 377 7L388 114Q389 119 383 119H7Q1 119 2 114L13 7Q14 2 18 2Z M27 28H363L377 113H13Z" fill-rule="evenodd" fill="url(#wood)" stroke="#814528" stroke-width="1.6"/>
+      <path d="M17 6H373L363 28H27Z" fill="url(#inside)"/>
+      <path d="M17 6L27 28L13 113H7Z" fill="#b6703d"/>
+      <path d="M373 6L363 28L377 113H383Z" fill="#9a5530"/>
+      <path d="M17 6H373M7 113L17 6M383 113L373 6" fill="none" stroke="#fff0b0" stroke-width="1.2"/>
+      <path d="M17 6L27 28M373 6L363 28" stroke="#915322" stroke-width="1.3"/>
+      <use href="#feltPlane" fill="url(#felt)"/><use href="#feltPlane" fill="url(#weave)"/>
+      <use href="#feltPlane" fill="url(#shade)" stroke="#915322" stroke-width="1.3"/>
+      <path d="M32 33H358L370 107H20Z" stroke="#fffdf5" stroke-opacity=".29" fill="none" stroke-dasharray="3 3" stroke-width=".8"/>
+      <path d="M7 113H383L386 118H4Z" fill="#e8ac5f"/>
+      <path d="M7 114H383M13 120H377" fill="none" stroke="#fff3b9" stroke-width="1.3"/>
+      <path d="M5 114H385V123H5Z" fill="url(#braid)" opacity=".82"/>
+      <path d="M16 6 6 114M374 6l10 108" stroke="#ffdc92" stroke-width="4" stroke-dasharray="3 3"/>
+      <use href="#garden" x="3" y="84" width="42" height="36"/><use href="#garden" width="42" height="36" transform="translate(387 84) scale(-1 1)"/>
+    </svg>
+<svg data-decoration="seatsHeading" class="picnic-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#daisy"/></svg>
+<svg data-decoration="queueHeading" class="picnic-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#leafy"/></svg>
+<svg data-decoration="duelHeading" class="picnic-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#berry"/></svg>
+<svg data-decoration="teamHeading" class="picnic-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#daisy"/></svg>
+<svg aria-hidden="true" data-decoration="hallSheet" class="corner-garden" viewBox="0 0 120 90"><path fill="#e5f0cc" d="M0 90Q25 73 60 78Q74 66 91 68Q97 52 120 51V76Q120 90 106 90Z"/><path d="M18 90Q45 83 78 84Q93 70 120 69V76Q120 90 106 90Z" fill="#c8e5bb"/><use href="#garden" x="73" y="45" width="42" height="36"/><use href="#leafy" x="43" y="65" width="18" height="18"/><use href="#daisy" x="57" y="55" width="18" height="18"/></svg>
+</template>
+<template id="art-stadium">
+<svg id="swipeCue" viewBox="0 0 20 30" aria-hidden="true">
+      <rect x=".75" y=".75" width="18.5" height="28.5" rx="7" fill="#0c1c34" stroke="#5efedf" stroke-width="1.5"/>
+      <g stroke="#ebfff7" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="both-ways" d="M5.7 11 10 6.7l4.3 4.3M5.7 19l4.3 4.3 4.3-4.3"/>
+        <path class="one-way" d="M10 8.5v13m-4.7-4.7 4.7 4.7 4.7-4.7"/>
+      </g>
+    </svg>
+<svg class="tray-shell" viewBox="0 0 390 126" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x2="0" y2="1">
+          <stop stop-color="#94e4ff"/><stop offset=".18" stop-color="#2d618e"/>
+          <stop offset=".84" stop-color="#173558"/><stop offset="1" stop-color="#35d7ce"/>
+        </linearGradient>
+        <linearGradient id="inside" x2="0" y2="1">
+          <stop stop-color="#0d1a39"/><stop offset="1" stop-color="#071025"/>
+        </linearGradient>
+        <radialGradient id="felt" cx=".5" cy=".67" r=".69">
+          <stop stop-color="#2c8298"/><stop offset=".78" stop-color="#185475"/><stop offset="1" stop-color="#112b50"/>
+        </radialGradient>
+        <linearGradient id="shade" x2="0" y2="1">
+          <stop stop-color="#061832c7"/><stop offset=".18" stop-color="#09223d22"/><stop offset=".7" stop-color="#082c2000"/><stop offset="1" stop-color="#071c3266"/>
+        </linearGradient>
+        <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#b5fffa" opacity=".18"/></pattern>
+        <path id="feltPlane" d="M27 28H363L377 113H13Z"/>
+      </defs>
+      <path d="M3 115H387V121Q387 125 382 125H8Q3 125 3 121Z" fill="#101d3a" stroke="#080e22"/>
+      <path d="M18 2H372Q376 2 377 7L388 114Q389 119 383 119H7Q1 119 2 114L13 7Q14 2 18 2Z M27 28H363L377 113H13Z" fill-rule="evenodd" fill="url(#wood)" stroke="#071530" stroke-width="1.6"/>
+      <path d="M17 6H373L363 28H27Z" fill="url(#inside)"/>
+      <path d="M17 6L27 28L13 113H7Z" fill="#245784"/>
+      <path d="M373 6L363 28L377 113H383Z" fill="#132f56"/>
+      <path d="M17 6H373M7 113L17 6M383 113L373 6" fill="none" stroke="#79ffed" stroke-width="1.2"/>
+      <path d="M17 6L27 28M373 6L363 28" stroke="#192b44" stroke-width="1.3"/>
+      <use href="#feltPlane" fill="url(#felt)"/><use href="#feltPlane" fill="url(#weave)"/>
+      <g transform="translate(195 72) scale(1 .73)" opacity=".29" stroke="#88ffeb" stroke-width="3" fill="none"><circle r="43"/><circle r="13"/><circle r="7"/><path d="M-43 0h30M13 0h30M-105 0h62M43 0h62"/></g><use href="#feltPlane" fill="url(#shade)" stroke="#48c5ee" stroke-width="1.3"/>
+      <path d="M32 33H358L370 107H20Z" stroke="#89ffdd" stroke-opacity=".29" fill="none" stroke-dasharray="3 3" stroke-width=".8"/>
+      <path d="M7 113H383L386 118H4Z" fill="#1e527e"/>
+      <path d="M7 114H383M13 120H377" fill="none" stroke="#5affdd" stroke-width="1.3"/>
+      <path d="M9 116H381" stroke="#0c2448" stroke-width=".7"/>
+    <g stroke="#66ffdf" fill="none"><path d="m14 29-8 82m370-82 8 82M12 116H100M290 116H378" stroke-width="3" stroke-dasharray="6 3"/><path d="M107 116h176" stroke-width="2"/></g></svg>
+<svg data-decoration="seatsHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V3m0 1q4-3 8-1t8 0v11q-4 2-8 0t-8 1" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 4h5v5H5zm5 5h5v5h-5zm5-5h5v5h-5z" fill="currentColor"/></svg>
+<svg data-decoration="queueHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12Q12-4 23 12Q12 28 1 12Z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+<svg data-decoration="duelHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1h9l-7 9h7L5 24l4-11H3Z" fill="currentColor"/></svg>
+<svg data-decoration="teamHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4H3Q3 12 9 12M17 4H21Q21 12 15 12M12 14V19M7 21H17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6 2H18Q18 15 12 15T6 2Z" fill="currentColor"/><path d="m12 4 1 2 2.4.4-1.7 1.6.4 2.4-2.1-1.2-2.1 1.2.4-2.4-1.7-1.6L11 6Z" fill="#fffdf7"/></svg>
+<svg aria-hidden="true" data-decoration="hallSheet" class="mark" viewBox="0 0 160 155"><defs><pattern id="lamps" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.1" fill="#6ce6f3"/></pattern></defs><path fill="#55bcc0" opacity=".06" d="M110 37 0 89v57l150-92Z"/><g transform="rotate(18 130 38)" opacity=".52"><path d="M126 46v89h8V46" fill="#396285"/><rect x="106" y="24" width="48" height="24" rx="3" fill="url(#lamps)" stroke="#3d6f90" stroke-width="2"/></g><path d="M0 131Q119 129 160 80v75H0Z" fill="#1e3857"/><path d="M0 142Q119 139 160 93M0 150Q119 147 160 103" stroke="#4b8baa" fill="none" stroke-dasharray="3 3" stroke-width="4"/><path d="M0 131Q119 129 160 80M0 153Q119 152 160 114" stroke="#58ffde" opacity=".48" stroke-width="2" fill="none"/></svg>
+</template>
+<template id="art-league">
+<svg id="swipeCue" viewBox="0 0 20 30" aria-hidden="true">
+      <rect x=".75" y=".75" width="18.5" height="28.5" rx="7" fill="#1a2042" stroke="#ffe397" stroke-width="1.5"/>
+      <g stroke="#fff3c4" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="both-ways" d="M5.7 11 10 6.7l4.3 4.3M5.7 19l4.3 4.3 4.3-4.3"/>
+        <path class="one-way" d="M10 8.5v13m-4.7-4.7 4.7 4.7 4.7-4.7"/>
+      </g>
+    </svg>
+<svg class="tray-shell" viewBox="0 0 390 126" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x2="0" y2="1">
+          <stop stop-color="#fff6cd"/><stop offset=".18" stop-color="#f3ce78"/>
+          <stop offset=".84" stop-color="#b07b36"/><stop offset="1" stop-color="#f2c46a"/>
+        </linearGradient>
+        <linearGradient id="inside" x2="0" y2="1">
+          <stop stop-color="#4a3652"/><stop offset="1" stop-color="#20172f"/>
+        </linearGradient>
+        <radialGradient id="felt" cx=".5" cy=".67" r=".69">
+          <stop stop-color="#475185"/><stop offset=".78" stop-color="#293460"/><stop offset="1" stop-color="#172243"/>
+        </radialGradient>
+        <linearGradient id="shade" x2="0" y2="1">
+          <stop stop-color="#091331b0"/><stop offset=".18" stop-color="#0b183022"/><stop offset=".7" stop-color="#082c2000"/><stop offset="1" stop-color="#08153366"/>
+        </linearGradient>
+        <pattern id="weave" width="24" height="16" patternUnits="userSpaceOnUse"><path d="M0 8 12 0 24 8 12 16Z" fill="none" stroke="#bdbcee" opacity=".18"/><path d="m12 6 1.5 2L12 10l-1.5-2Z" fill="#ffda76" opacity=".29"/></pattern>
+        <path id="feltPlane" d="M27 28H363L377 113H13Z"/>
+      </defs>
+      <path d="M3 115H387V121Q387 125 382 125H8Q3 125 3 121Z" fill="#986431" stroke="#3c2931"/>
+      <path d="M18 2H372Q376 2 377 7L388 114Q389 119 383 119H7Q1 119 2 114L13 7Q14 2 18 2Z M27 28H363L377 113H13Z" fill-rule="evenodd" fill="url(#wood)" stroke="#583813" stroke-width="1.6"/>
+      <path d="M17 6H373L363 28H27Z" fill="url(#inside)"/>
+      <path d="M17 6L27 28L13 113H7Z" fill="#af7c41"/>
+      <path d="M373 6L363 28L377 113H383Z" fill="#825331"/>
+      <path d="M17 6H373M7 113L17 6M383 113L373 6" fill="none" stroke="#fff4c2" stroke-width="1.2"/>
+      <path d="M17 6L27 28M373 6L363 28" stroke="#75501c" stroke-width="1.3"/>
+      <use href="#feltPlane" fill="url(#felt)"/><use href="#feltPlane" fill="url(#weave)"/>
+      <g transform="translate(195 72) scale(1 .73)" opacity=".29" stroke="#f1d188" stroke-width="3" fill="none"><circle r="43"/><circle r="13"/><circle r="7"/><path d="M-43 0h30M13 0h30M-105 0h62M43 0h62"/></g><use href="#feltPlane" fill="url(#shade)" stroke="#f6d779" stroke-width="1.3"/>
+      <path d="M32 33H358L370 107H20Z" stroke="#fff1af" stroke-opacity=".29" fill="none" stroke-dasharray="3 3" stroke-width=".8"/>
+      <path d="M7 113H383L386 118H4Z" fill="#b7803a"/>
+      <path d="M7 114H383M13 120H377" fill="none" stroke="#fff0b4" stroke-width="1.3"/>
+      <path d="M9 116H381" stroke="#81532b" stroke-width=".7"/>
+    <g fill="#fff1bf" stroke="#997037" stroke-width=".65"><path d="m195 110 9 6-9 7-9-7Z"/><path d="m181 113 5 3-5 4-5-4Zm28 0 5 3-5 4-5-4Z"/><path d="m10 99 5 13-6 6-4-6Zm370 0 5 13-4 6-6-6Z"/></g></svg>
+<svg data-decoration="seatsHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4H3Q3 12 9 12M17 4H21Q21 12 15 12M12 14V19M7 21H17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6 2H18Q18 15 12 15T6 2Z" fill="currentColor"/><path d="m12 4 1 2 2.4.4-1.7 1.6.4 2.4-2.1-1.2-2.1 1.2.4-2.4-1.7-1.6L11 6Z" fill="#fffdf7"/></svg>
+<svg data-decoration="queueHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12Q12-4 23 12Q12 28 1 12Z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+<svg data-decoration="duelHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3.3 7 7.7 1-5.6 5.3 1.5 7.7-6.9-3.6L5.1 22l1.4-7.7L1 9l7.7-1Z" fill="currentColor"/></svg>
+<svg data-decoration="teamHeading" class="sig" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4H3Q3 12 9 12M17 4H21Q21 12 15 12M12 14V19M7 21H17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6 2H18Q18 15 12 15T6 2Z" fill="currentColor"/><path d="m12 4 1 2 2.4.4-1.7 1.6.4 2.4-2.1-1.2-2.1 1.2.4-2.4-1.7-1.6L11 6Z" fill="#fffdf7"/></svg>
+<svg aria-hidden="true" data-decoration="hallSheet" class="mark" viewBox="0 0 120 112"><g fill="currentColor" id="branch"><path d="M0 0q-13-3-13-14Q-1-11 0 0M0 0Q-2-11 7-16Q8-7 0 0" transform="translate(54 95) rotate(-62)"/><path d="M0 0q-13-3-13-14Q-1-11 0 0M0 0Q-2-11 7-16Q8-7 0 0" transform="translate(41 89) rotate(-48)"/><path d="M0 0q-13-3-13-14Q-1-11 0 0M0 0Q-2-11 7-16Q8-7 0 0" transform="translate(29 79) rotate(-32)"/><path d="M0 0q-13-3-13-14Q-1-11 0 0M0 0Q-2-11 7-16Q8-7 0 0" transform="translate(21 66) rotate(-14)"/><path d="M0 0q-13-3-13-14Q-1-11 0 0M0 0Q-2-11 7-16Q8-7 0 0" transform="translate(18 51) rotate(4)"/><path d="M0 0q-13-3-13-14Q-1-11 0 0M0 0Q-2-11 7-16Q8-7 0 0" transform="translate(20 36) rotate(22)"/></g><use href="#branch" transform="translate(120 0) scale(-1 1)"/><g transform="translate(30 25) scale(2.5)"><path d="M7 4H3Q3 12 9 12M17 4H21Q21 12 15 12M12 14V19M7 21H17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6 2H18Q18 15 12 15T6 2Z" fill="currentColor"/><path d="m12 4 1 2 2.4.4-1.7 1.6.4 2.4-2.1-1.2-2.1 1.2.4-2.4-1.7-1.6L11 6Z" fill="#fffdf7"/></g><g transform="translate(52 0) scale(.68)"><path d="m12 1 3.3 7 7.7 1-5.6 5.3 1.5 7.7-6.9-3.6L5.1 22l1.4-7.7L1 9l7.7-1Z" fill="currentColor"/></g></svg>
+</template>
+<template id="botIcon">
+  <svg class="bot-icon" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#163f3b" d="M8 0h4v4h-1v1h5v1h2v4h2v5h-2v2h-2v2H4v-2H2v-2H0v-5h2V6h2V5h5V4H8z"/>
+    <path fill="#ffae37" d="M9 1h2v2H9zM1 11h1v3H1zm17 0h1v3h-1z"/>
+    <path fill="#79c9ba" d="M4 7h12v1h1v8h-2v1H5v-1H3V8h1z"/>
+    <path fill="#edfff2" d="M5 6h10v1h1v7H4V7h1z"/>
+    <path fill="#163f3b" d="M5 9h1V8h8v1h1v5H5z"/>
+    <path fill="#86fbe2" d="M7 10h2v3H7zm4 0h2v3h-2z"/>
+    <path fill="#23675d" d="M8 15h4v1H8z"/>
+    <path fill="#ff9373" d="M4 14h3v1H4zm9 0h3v1h-3z"/>
+  </svg>
+</template>
+<div id="bootScreen">
+  <div class="boot-track" aria-hidden="true"><div><span class="walker"><img alt="" src="./images/boot/fb7a51403b2c.png"></span></div><div><span class="walker"><img alt="" src="./images/boot/aa5c5f3a2bfe.png"></span></div><div><span class="walker"><img alt="" src="./images/boot/ac62e26ee534.png"></span></div></div>
+  <div class="boot-copy">
+    <strong lang="en"><b>Pokémon</b> Dice Derby</strong>
+    <div id="bootStatus" role="status">경기장을 준비하고 있어.</div>
+    <button id="bootRetry" type="button" hidden>다시 시도</button>
+  </div>
+</div>
+<main inert>
+  <h1 class="sr-only" lang="en">Pokémon Dice Derby</h1>
+<div class="boards">
+<section id="track" class="arena" aria-label="타원형 경주장 생중계">
+  <div id="raceScene"><canvas id="oval" aria-hidden="true"></canvas><div class="course"></div></div>
+  <div id="recordTools">
+  <button id="myRecords" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 6 5m10-7h4v2q0 5-6 5M12 15v5m-5 1h10"/></svg>내 전적</button>
+  <div id="guestTip" hidden>
+    <button type="button" id="editGuest" aria-haspopup="dialog">내 전적을 눌러 닉네임을 바꿔 봐!</button>
+    <button type="button" id="hideGuestTip" aria-label="닉네임 안내 닫기">×</button>
+  </div>
+  </div>
+  <div class="liveHeader">
+    <div class="onair"><b>LIVE</b></div>
+    <div id="mapHud">
+      <span id="raceRound" aria-live="polite" aria-atomic="true"></span>
+      <button type="button" id="mapView" aria-describedby="raceRound" aria-label="경기장 전체 보기" aria-pressed="false"><canvas width="288" height="156"></canvas></button>
+      <div class="bet-hanger"><span id="betSign" role="status" aria-atomic="true"></span></div>
+      <div id="gameTools">
+        <button id="themeGear" type="button" aria-label="설정" aria-haspopup="dialog" aria-controls="matchDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9.8 2-.5 2.7-1.9 1.1-2.6-.9-2.2 3.8 2.1 1.9v2.8l-2.1 1.9 2.2 3.8 2.6-.9 1.9 1.1.5 2.7h4.4l.5-2.7 1.9-1.1 2.6.9 2.2-3.8-2.1-1.9v-2.8l2.1-1.9-2.2-3.8-2.6.9-1.9-1.1-.5-2.7z"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </svg>
+        </button>
+        <button id="rulesButton" type="button" aria-label="게임 방법" aria-haspopup="dialog" aria-controls="matchDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+            <path d="M6.8 7.5a5.25 4.7 0 0 1 10.5 0c0 4.5-5.3 3.5-5.3 7"/><circle cx="12" cy="19.5" r="1.7" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="liveProfile" hidden>
+    <img id="liveFace" alt="">
+    <span class="lane-chip" id="liveRank"></span>
+    <span class="step-count" id="liveDistance"></span>
+  </div>
+  <div id="introCaption" hidden><span class="bib"></span><strong id="introName"></strong><span id="introTeam"></span></div>
+  <div id="chatFeed" role="log" aria-label="경기 채팅" aria-live="polite" aria-relevant="additions"></div>
+  <div id="raceUpdates" role="status"><span id="status"></span> <span id="detail"></span></div>
+</section>
+  <section id="diceTray" role="separator" tabindex="0" aria-label="경기장이나 주사위판을 위아래로 쓸어 경기장 높이 조절" aria-orientation="horizontal" aria-controls="track betBody" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1">
+    <svg id="swipeCue" aria-hidden="true"></svg>
+    <div class="tray-motion">
+    <svg class="tray-shell" aria-hidden="true"></svg>
+    <ol id="diceBox" aria-label="주사위 합별 포켓몬"></ol>
+    <div class="throw-layer" aria-hidden="true"></div>
+    </div>
+  </section>
+  <button type="button" id="hallAction" aria-live="polite" aria-describedby="hallHelp" hidden disabled><span></span></button>
+  <ol id="chatHistory" class="chat-history" aria-label="채팅 기록" tabindex="0" hidden></ol>
+  <section id="betBody" class="wager" aria-label="베팅판">
+    <form id="raceChat" aria-label="경기 채팅">
+      <button id="chatHistoryButton" type="button" aria-label="채팅 기록 펼치기" aria-expanded="false" aria-controls="chatHistory"><svg class="chat-fold" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg><svg class="chat-bubble" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 4zM7 9h10M7 13h6"/></svg></button>
+      <input id="chatInput" aria-label="채팅 메시지" placeholder="채팅 입력" maxlength="40" autocomplete="off" enterkeyhint="send">
+      <button type="submit" aria-label="보내기" disabled><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l18 8-18 8 3-8zM6 12h15"/></svg></button>
+    </form>
+    <div id="marketPane">
+    <div id="chipCounts" role="group" aria-label="참가자별 남은 베팅 칩" hidden></div>
+    <div id="spotList" role="region" aria-label="베팅칸" tabindex="0">
+      <section class="market-section">
+        <h2 class="market-title" id="duelHeading">맞대결</h2>
+        <div id="props" class="props"></div>
+      </section>
+      <section class="market-section">
+        <h2 class="market-title" id="teamHeading">팀 우승</h2>
+        <div id="teamCards" class="team-cards"></div>
+      </section>
+      <section class="market-section">
+        <h2 class="rank-heading"><span>순위</span><span class="show">3위 이내</span><span class="place">2위 이내</span><span class="win">1위</span></h2>
+        <div id="rankRows"></div>
+      </section>
+      <section class="market-section">
+        <h2 class="market-title"><span class="rocket-title"><svg class="rocket-mark" aria-hidden="true" viewBox="0 0 32 35">
+          <defs><linearGradient id="rocketRed" x2="0" y2="1">
+            <stop stop-color="#ff5962"/><stop offset=".42" stop-color="#f51e35"/><stop offset="1" stop-color="#c90828"/>
+          </linearGradient></defs>
+          <path d="M3 2h15c7 0 11 3.9 11 10 0 4.5-2.5 7.7-6.8 9.3L30 32H19l-7-10.3h-.7V32H3Zm8.3 7.1v6.2H18c4 0 4-6.2 0-6.2Z" fill="url(#rocketRed)" fill-rule="evenodd" stroke="#241a26" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M5 15V4h12.5q4 0 6.2 2" stroke="#ffa6a2" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M4.4 30.6 10 28v2.6zm15.4 0L14 22.1l11.9 8.5z" fill="#970b24"/>
+        </svg>로켓단의 제안</span><small>카드당 1인 1회</small></h2>
+        <div id="finishes"></div>
+      </section>
+    </div>
+    </div>
+  </section>
+<div id="tokenPicker" hidden>
+  <div id="betCondition" aria-live="polite" aria-atomic="true">
+    <div id="betRule"></div>
+    <div id="betPoints"></div>
+  </div>
+  <div id="cardLanding" aria-hidden="true"></div>
+  <div id="tokenChoices" role="group" aria-label="사용할 수 있는 칩" hidden></div>
+</div>
+<section id="lobby" aria-label="공용 경기장">
+  <div id="hallSheet">
+    <div id="hallRoster">
+      <h2 id="seatsHeading">플레이어</h2>
+      <h2 id="queueHeading">관전자 <span id="queueCount">0명</span></h2>
+      <ol id="seats" aria-labelledby="seatsHeading"></ol>
+      <ol id="queueList" aria-labelledby="queueHeading"></ol>
+    </div>
+  </div>
+  <span id="hallHelp" hidden></span>
+</section>
+</div>
+<template id="rulesTemplate">
+  <div class="rules-guide" role="region" aria-label="게임 방법" aria-roledescription="슬라이드">
+    <div class="rule-head" aria-live="polite" aria-atomic="true"><h3></h3><span></span></div>
+    <div class="rule-pages">
+      <section class="rule-page" tabindex="0" aria-label="대기실">
+        <div class="rule-column">
+        <p lang="ko" class="rule-goal">플레이어 <strong>2~8명</strong>이 함께해.</p>
+        <p lang="en" class="rule-goal">Play with <strong>2–8 players</strong>.</p>
+        <img loading="lazy" lang="ko" class="rule-shot" draggable="false" alt="대기실 예시. 플레이어 지우의 파란 칩과 관전 이동 화살표, 관전자 난천의 방장 왕관과 관전자 이슬" src="./images/guide/8ad2d0603b54.webp">
+        <img loading="lazy" lang="en" class="rule-shot" draggable="false" alt="Ash’s blue chip, the spectate arrow, host Cynthia and spectator Misty" src="./images/guide/93764bfb3c7a.webp">
+        <p lang="ko">처음엔 관전자야. <b>＋</b>를 눌러 참가해. 시작 전에는 내 이름 옆 <b>→</b>를 눌러 관전으로 돌아갈 수 있어.</p>
+        <p lang="en">You start as a spectator. Tap <b>＋</b> to join. Before the start, tap <b>→</b> by your name to spectate again.</p>
+        <p lang="ko"><b>왕관</b>을 단 방장은 빈자리를 잠그거나 로봇을 눌러 BOT을 추가해. 관전 중에도 시작할 수 있어.</p>
+        <p lang="en">The host wears a <b>crown</b>. They can lock seats, tap the robot to add bots, and start while spectating.</p>
+        </div>
+        <div class="rule-column">
+        <p lang="ko" class="rule-note"><b>READY</b>를 누르면 준비 완료, 다시 누르면 취소돼. 모두 준비되면 방장이 <b>START</b>를 눌러.</p>
+        <p lang="en" class="rule-note">Tap <b>READY</b> to get ready, or tap again to undo. When everyone is ready, the host taps <b>START</b>.</p>
+        <h4>전적 보기</h4>
+        <p lang="ko"><b>지우의 파란 칩</b>이나 <b>관전자 이슬의 이름</b>을 누르면 전적이 보여. <b>내 전적</b>에선 닉네임도 바꿀 수 있어.</p>
+        <p lang="en">Tap <b>Ash’s blue chip</b> or <b>Misty’s name</b> in Spectators to view stats. Change your nickname in <b>My stats</b>.</p>
+        <div class="rule-pass"><h4>방장 넘기기</h4><span class="rule-transfer" role="img" aria-label="방장의 왕관이 지우의 파란 칩으로 이동하는 예시"></span></div>
+        <p lang="ko">방장이 상대 전적창에서 <b>왕관 그림</b>을 누르면 바로 권한이 넘어가. 관전자에게도 넘길 수 있어.</p>
+        <p lang="en">The host can tap the <b>crown</b> in someone’s stats to pass control immediately, even to a spectator.</p>
+        </div>
+      </section>
+      <section class="rule-page" tabindex="0" aria-label="베팅과 승리" hidden>
+        <div class="rule-column">
+        <p lang="ko" class="rule-goal">4경기 <strong>누적 점수</strong> 1위가 우승!</p>
+        <p lang="en" class="rule-goal">Highest <strong>total score</strong> after four races wins!</p>
+        <p lang="ko">차례 없이 빈자리를 누르고 칩을 골라. 먼저 놓은 사람이 자리를 차지해. 한 번 놓으면 옮길 수 없어.</p>
+        <p lang="en">Tap an open spot and choose a chip. Everyone bets at once. The first chip claims the spot and cannot move.</p>
+        <div class="rule-board">
+          <img loading="lazy" lang="ko" class="rule-shot" draggable="false" alt="피카츄 순위 카드의 1위 첫 칸은 배율 4배, 벌점 2점" src="./images/guide/b97fd41345ec.webp">
+        <img loading="lazy" lang="en" class="rule-shot" draggable="false" alt="Pikachu win bet with a 4× payout and a 2pt penalty" src="./images/guide/4e70faad8cb6.webp">
+          <span class="placed-chip" aria-hidden="true"></span>
+        </div>
+        </div>
+        <div class="rule-column">
+        <section class="rule-example" aria-label="베팅 점수 예시">
+          <small>피카츄 우승에 걸 칩을 눌러 봐.</small>
+          <div class="rule-chips" role="group" aria-label="예시 칩"></div>
+          <div class="rule-math" aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>
+        </section>
+        <p lang="ko">맞히면 <b>칩 숫자 × 배율</b>을 얻고, 틀리면 오른쪽 아래 벌점만큼 잃어. 최저 점수는 0pt야.</p>
+        <p lang="en">Win <b>chip value × multiplier</b> for a hit. A miss costs the penalty shown at bottom right. Your score cannot drop below 0pt.</p>
+        <p lang="ko">매 경기 <b>2, 3, 3, 4, 5</b> 칩을 받아. 7~8명이면 <b>2, 3, 4, 5</b>만 받아. 남은 칩은 이월되지 않아.</p>
+        <p lang="en">Each race gives you <b>2, 3, 3, 4, 5</b>. With 7–8 players you get <b>2, 3, 4, 5</b>. Unused chips do not carry over.</p>
+        <p lang="ko">최고 점수가 같으면 공동 우승이야.</p>
+        <p lang="en">Players tied for the highest score share the win.</p>
+        </div>
+      </section>
+      <section class="rule-page" tabindex="0" aria-label="경기 진행" hidden>
+        <div class="rule-column">
+        <img loading="lazy" class="rule-shot" draggable="false" alt="경주 중 간소맵 아래에 LAST BETS가 보이는 장면" src="./images/guide/d68e405ad206.webp">
+        <p lang="ko" class="rule-goal">출발 전 <strong data-seconds="opening"></strong> 동안 미리 베팅해.</p>
+        <p lang="en" class="rule-goal">Bet during the <strong data-seconds="opening"></strong> before the start.</p>
+        <p lang="ko">출발 신호가 나면 두 주사위가 자동으로 굴러가. 합에 맞는 포켓몬이 1칸씩 전진해. 15칸을 먼저 채우면 우승!</p>
+        <p lang="en">At the signal, two dice roll automatically. The Pokémon matching their sum advances one space. First to 15 spaces wins!</p>
+        </div>
+        <div class="rule-column">
+        <h4>주사위 간격</h4>
+        <div class="rule-times">
+          <span>코너<b data-seconds="curve"></b></span><span>직선<b data-seconds="straight"></b></span><span>마감 후<b data-seconds="closed"></b></span>
+        </div>
+        <h4>10칸 이상 전진한 포켓몬 수</h4>
+        <div class="rule-alert">
+          <span class="rule-sign">LAST BETS</span><span>2마리 · 종 <b data-bell="warning"></b> · 마감 임박</span>
+          <span class="rule-sign closed">CLOSED</span><span>3마리 · 종 <b data-bell="closed"></b> · 베팅 마감</span>
+        </div>
+        <p lang="ko">마감 후엔 <b>마지막 베팅</b> 카드가 있어야 베팅할 수 있어.</p>
+        <p lang="en">Only the <b>Late bet</b> card lets you bet after closing.</p>
+        </div>
+      </section>
+      <section class="rule-page" tabindex="0" aria-label="베팅 카드 4종" hidden>
+        <div class="rule-column">
+        <img loading="lazy" lang="ko" class="rule-shot" draggable="false" alt="WIN이 표시된 맞대결 카드와 팀 우승 카드" src="./images/guide/4ac2a1b552dc.webp">
+        <img loading="lazy" lang="en" class="rule-shot" draggable="false" alt="Head-to-head and team cards" src="./images/guide/5481342b52b1.webp">
+        </div>
+        <div class="rule-column">
+        <dl class="rule-types">
+          <dt>맞대결</dt><dd>WIN 쪽이 상대보다 앞서야 해. 상대가 팀이면 전원을 이겨야 하고, 동점은 실패야.</dd>
+          <dt>팀 우승</dt><dd>팀원 한 마리가 우승하면 적중해. 따라큐는 5위 이하일 때 적중해.</dd>
+          <dt>순위</dt><dd>우승, 2위 이내, 3위 이내 중 골라. 공동 2위도 2위 이내에 포함돼.</dd>
+          <dt>로켓단의 제안</dt><dd>결승 때의 거리 차이 같은 조건을 맞혀. 경기마다 한 장씩 추가되고, 세 자리 중 한 곳에만 걸 수 있어.</dd>
+        </dl>
+        </div>
+      </section>
+      <section class="rule-page" tabindex="0" aria-label="트레이너 카드" hidden>
+        <div class="rule-column">
+        <p lang="ko">1~3경기가 끝날 때마다 두 장 중 한 장을 골라. <b>20초</b> 뒤 마지막 선택이 확정돼. 안 고르면 무작위로 받아.</p>
+        <p lang="en">After each of races 1–3, pick one of two cards. Your last choice locks in after <b>20 seconds</b>. If you skip, you get a random card.</p>
+        <div class="rule-trainers" role="group" aria-label="트레이너 카드 예시"></div>
+        </div>
+        <div class="rule-column">
+        <p lang="ko">고른 카드는 대회가 끝날 때까지 쌓여. 칩을 더 받거나, 마감 후에도 결승 전까지 베팅할 수 있는 카드가 있어.</p>
+        <p lang="en">Cards stack until the tournament ends. They can give extra chips or let you bet after closing until the first racer finishes.</p>
+        <p lang="ko" class="rule-note">채팅 아래 현황판에서 플레이어를 누르면 남은 칩과 보유 카드를 확인할 수 있어.</p>
+        <p lang="en" class="rule-note">Tap a player below chat to see their remaining chips and cards.</p>
+        </div>
+      </section>
+      <section class="rule-page" tabindex="0" aria-label="주사위와 화면 조작" hidden>
+        <div class="rule-column">
+        <img loading="lazy" class="rule-shot" draggable="false" alt="주사위 합 5에 선택된 피카츄와 누적 8회, 별 2연속 표시" src="./images/guide/c8159538bf3d.webp">
+        <p lang="ko">포켓몬 아래 숫자는 이번 경기의 <b>누적 출현 횟수</b>야. 그림에서 피카츄는 8번 뽑혔고, 별의 2는 <b>2연속</b>을 뜻해.</p>
+        <p lang="en">The number under each Pokémon counts its <b>rolls this race</b>. Pikachu has eight hits, and the star shows <b>two in a row</b>.</p>
+        <p lang="ko"><b>2와 3</b>, <b>11과 12</b>는 각각 한 포켓몬이 맡아.</p>
+        <p lang="en"><b>2 and 3</b> share one racer. So do <b>11 and 12</b>.</p>
+        </div>
+        <div class="rule-column">
+        <h4>주사위 연속 보너스</h4>
+        <p lang="ko">같은 포켓몬이 연속으로 뽑히면 2번째, 4번째처럼 짝수 번째마다 기본 1칸에 보너스를 더해.</p>
+        <p lang="en">Every second consecutive roll for the same Pokémon (2nd, 4th and so on) adds a bonus to its normal one-space move.</p>
+        <div class="rule-bonuses"></div>
+        <h4>화면 조작</h4>
+        <p lang="ko">세로 화면에서는 경기장이나 주사위판을 위아래로 밀어 크기를 조절해. 넓은 화면에서는 오른쪽 베팅판을 스크롤해. 간소맵을 누르면 트랙 전체가 보여.</p>
+        <p lang="en">Swipe vertically on the track or dice tray to resize it in portrait. On wide screens, scroll the bets on the right. Tap the minimap to see the entire course.</p>
+        </div>
+      </section>
+    </div>
+    <nav class="rule-nav" aria-label="설명 페이지 선택"></nav>
+  </div>
+</template>
+<dialog id="matchDialog" aria-labelledby="dialogTitle" closedby="none"><div class="dialog-inner"><div class="dialog-heading"><h2 id="dialogTitle" tabindex="-1" autofocus></h2>
+    <button id="dialogClose" class="close-dialog" type="button" aria-label="닫기" hidden><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  </div>
+  <form id="nicknameForm" hidden>
+    <label for="nickname">닉네임</label>
+    <input id="nickname" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="최대 10자" required>
+    <button type="submit">변경</button>
+    <small id="nameNotice" role="status"></small>
+  </form>
+  <div id="dialogBody"></div><div id="dialogActions"></div></div></dialog>
+</main>
+<template id="trainerCap"><svg xmlns="http://www.w3.org/2000/svg" class="trainer-cap" viewBox="0 0 23 16" role="img" aria-label="트레이너 카드" shape-rendering="crispEdges"><title>트레이너 카드</title>
+<path fill="#fff4c6" d="M12 0h4v1h3v1h1v1h1v2h1v6h-1v1h-3v1h-4v1h-4v1H3v-1H1v-1H0v-2h2v-1h2V9h2V6h1V4h1V3h1V2h3z"/>
+<path fill="#491f32" d="M12 1h4v1h3v1h1v2h1v6h-3v1h-4v1h-4v1H3v-1H1v-1h1v-1h2v-1h2V9h1V6h1V4h1V3h3z"/>
+<path fill="#e7293d" d="M12 3h6v1h1v1h1v5h-3v1h-3v-1h-2z"/>
+<path fill="#ff7150" d="M14 3h4v1h-4zm3 1h2v1h-2z"/>
+<path fill="#a71932" d="M18 6h2v4h-3v1h-2V9h2V8h1z"/>
+<path fill="#fffdf0" d="M10 3h4v1h1v2h1v4h-3V9H8V6h1V4h1z"/>
+<path fill="#ccd3d9" d="M8 8h5v1h2v1h-2V9H8z"/>
+<path fill="#16865e" d="M11 5h3v1h-2v1h-1v1h-1V6h1z"/>
+<path fill="#ff4143" d="M6 10h6v1h2v1h-4v1H3v-1h1v-1h2z"/>
+<path fill="#ff9171" d="M6 10h5v1H6zm-2 1h2v1H4z"/>
+<path fill="#b41e37" d="M8 12h2v1H8zm2-1h3v1h-3z"/>
+</svg></template>
+<template id="trainer-0" data-name="웅이"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/ca422c284f25.png" alt="웅이" data-person="brock"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#fffbea"></circle>
+    <circle r="26.5" fill="none" stroke="#639abc" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#1b3049" font-family="Arial,sans-serif" font-size="35" font-weight="1000">2</text></g></g></svg></span></template>
+<template id="trainer-1" data-name="하행"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/a918e0e2c9da.png" alt="하행" data-person="emmet"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#fffbea"></circle>
+    <circle r="26.5" fill="none" stroke="#639abc" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#1b3049" font-family="Arial,sans-serif" font-size="35" font-weight="1000">3</text></g></g></svg></span></template>
+<template id="trainer-2" data-name="릴리에"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/98de85c240df.png" alt="릴리에" data-person="lillie"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#fffbea"></circle>
+    <circle r="26.5" fill="none" stroke="#639abc" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#1b3049" font-family="Arial,sans-serif" font-size="35" font-weight="1000">4</text></g></g></svg></span></template>
+<template id="trainer-3" data-name="채두"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/418d96c92700.png" alt="채두" data-person="bea"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#fffbea"></circle>
+    <circle r="26.5" fill="none" stroke="#639abc" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#1b3049" font-family="Arial,sans-serif" font-size="35" font-weight="1000">5</text></g></g></svg></span></template>
+<template id="trainer-4" data-name="성호"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/ac71965ed7dd.png" alt="성호" data-person="steven"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#fffbea"></circle>
+    <circle r="26.5" fill="none" stroke="#639abc" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#1b3049" font-family="Arial,sans-serif" font-size="35" font-weight="1000">6</text></g></g></svg></span></template>
+<template id="trainer-5" data-name="레드"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/836001636059.png" alt="레드" data-person="red"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#fffbea"></circle>
+    <circle r="26.5" fill="none" stroke="#639abc" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#1b3049" font-family="Arial,sans-serif" font-size="35" font-weight="1000">7</text></g></g></svg></span></template>
+<template id="trainer-6" data-name="규리"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/3afa3e8dc58f.png" alt="규리" data-person="jasmine"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#242339"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">2</text></g></g></svg></span></template>
+<template id="trainer-7" data-name="상행"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/298426ee308a.png" alt="상행" data-person="ingo"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#242339"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">3</text></g></g></svg></span></template>
+<template id="trainer-8" data-name="글라디오"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/4e61fd0689d9.png" alt="글라디오" data-person="gladion"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#242339"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">4</text></g></g></svg></span></template>
+<template id="trainer-9" data-name="어니언"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/22f522fdfb8b.png" alt="어니언" data-person="allister"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#242339"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">5</text></g></g></svg></span></template>
+<template id="trainer-10" data-name="난천"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/717578631bc6.png" alt="난천" data-person="cynthia"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#242339"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">6</text></g></g></svg></span></template>
+<template id="trainer-11" data-name="그린"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/96bc04edd003.png" alt="그린" data-person="blue"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(36 61) rotate(-11) scale(0.91)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#242339"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">7</text></g></g></svg></span></template>
+<template id="trainer-12" data-name="풍·란"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/dadf0ad69b03.png" alt="풍·란" data-person="tateandliza-gen6"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(24 55) rotate(-12)" stroke="#51203c" stroke-width="2">
+    <rect x="-17" y="-12" width="34" height="34" rx="6" fill="#d4b2a4"></rect><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#fffbea"></rect>
+    <g fill="#b42934" stroke="none"><circle cx="-9" cy="-9" r="3.4"></circle><circle cx="-9" cy="0" r="3.4"></circle><circle cx="-9" cy="9" r="3.4"></circle><circle cx="9" cy="-9" r="3.4"></circle><circle cx="9" cy="0" r="3.4"></circle><circle cx="9" cy="9" r="3.4"></circle></g></g><g transform="translate(51 74) rotate(10)" stroke="#51203c" stroke-width="2">
+    <rect x="-17" y="-12" width="34" height="34" rx="6" fill="#d4b2a4"></rect><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#fffbea"></rect>
+    <g fill="#b42934" stroke="none"><circle cx="-9" cy="-9" r="3.4"></circle><circle cx="-9" cy="0" r="3.4"></circle><circle cx="-9" cy="9" r="3.4"></circle><circle cx="9" cy="-9" r="3.4"></circle><circle cx="9" cy="0" r="3.4"></circle><circle cx="9" cy="9" r="3.4"></circle></g></g></svg></span></template>
+<template id="trainer-15" data-name="초련"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="transform: scaleX(-1);">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    <path stroke="#4c3454" stroke-width="5" d="M112 13V92"></path><path stroke="#fff9cb" stroke-width="2" d="M111 13V92"></path><path fill="#fffceb" d="M114 15h9v8h-9Z"></path><path fill="#2c2345" d="M114 23h9v8h-9Z"></path><path fill="#fffceb" d="M114 31h9v8h-9Z"></path><path fill="#2c2345" d="M114 39h9v8h-9Z"></path><path fill="#2c2345" d="M123 14h9v8h-9Z"></path><path fill="#fffceb" d="M123 22h9v8h-9Z"></path><path fill="#2c2345" d="M123 30h9v8h-9Z"></path><path fill="#fffceb" d="M123 38h9v8h-9Z"></path><path fill="#fffceb" d="M132 13h9v8h-9Z"></path><path fill="#2c2345" d="M132 21h9v8h-9Z"></path><path fill="#fffceb" d="M132 29h9v8h-9Z"></path><path fill="#2c2345" d="M132 37h9v8h-9Z"></path><path fill="#2c2345" d="M141 12h9v8h-9Z"></path><path fill="#fffceb" d="M141 20h9v8h-9Z"></path><path fill="#2c2345" d="M141 28h9v8h-9Z"></path><path fill="#fffceb" d="M141 36h9v8h-9Z"></path><path fill="#eb4238" stroke="#942538" d="M1 68L156 53V60L1 75Z"></path></svg><img class="coach" loading="lazy" src="./images/trainers/f202e06591e8.png" alt="초련" data-person="sabrina"></span></template>
+<template id="trainer-16" data-name="리프"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    <path transform="translate(118 28) scale(1.3)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(40 51) scale(0.72)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path></svg><img class="coach" loading="lazy" src="./images/trainers/3ee3731ac1e3.png" alt="리프" data-person="leaf-gen3"><img class="vip-pokemon" alt="" style="left: 50%; width: 52%; height: 78%;"></span></template>
+<template id="trainer-17" data-name="이슬"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    <path transform="translate(118 28) scale(1.3)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(40 51) scale(0.72)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path></svg><img class="coach" loading="lazy" src="./images/trainers/5efe2a517679.png" alt="이슬" data-person="misty"><img class="vip-pokemon" alt="" style="left: 50%; width: 52%; height: 78%;"></span></template>
+<template id="trainer-18" data-name="낚시꾼"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    <path transform="translate(118 28) scale(1.3)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(40 51) scale(0.72)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path></svg><img class="coach" loading="lazy" src="./images/trainers/50a5ae4effed.png" alt="낚시꾼" data-person="fisherman"><img class="vip-pokemon" alt="" style="left: 50%; width: 52%; height: 78%;"></span></template>
+<template id="trainer-19" data-name="빛나"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    <path transform="translate(118 28) scale(1.3)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(40 51) scale(0.72)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path></svg><img class="coach" loading="lazy" src="./images/trainers/bc851f2cf838.png" alt="빛나" data-person="dawn"><img class="vip-pokemon" alt="" style="left: 50%; width: 52%; height: 78%;"></span></template>
+<template id="trainer-20" data-name="단델"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/4f3b136f533d.png" alt="단델" data-person="leon"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(3 12) scale(1.92)" shape-rendering="crispEdges"><path d="M10 38H26V39H29V41H7V39H10Z" fill="#55223a55"/><path d="M10 6H3V7H2V8H1V14H2V16H3V18H5V20H7V21H10V22H14V18H10V17H8V16H6V14H5V10H10Z" fill="#412139"/><path d="M10 7H3V8H2V14H3V16H4V18H6V19H8V20H11V19H10V18H8V17H6V16H5V14H4V9H10Z" fill="#ffb625"/><path d="M3 7h6v1h-6Z" fill="#ffe566"/><path d="M2 8h1v5h-1Z" fill="#fffbd1"/><path d="M7 8h3v1h-3Z" fill="#e3731b"/><path d="M4 16h1v1h-1Z" fill="#ffe566"/><path d="M4 17H6V18H8V19H10V20H8V19H6V18H4Z" fill="#e3731b"/><g transform="translate(36 0) scale(-1 1)"><path d="M10 6H3V7H2V8H1V14H2V16H3V18H5V20H7V21H10V22H14V18H10V17H8V16H6V14H5V10H10Z" fill="#412139"/><path d="M10 7H3V8H2V14H3V16H4V18H6V19H8V20H11V19H10V18H8V17H6V16H5V14H4V9H10Z" fill="#ffb625"/><path d="M3 7h6v1h-6Z" fill="#ffe566"/><path d="M2 8h1v5h-1Z" fill="#fffbd1"/><path d="M7 8h3v1h-3Z" fill="#e3731b"/><path d="M4 16h1v1h-1Z" fill="#ffe566"/><path d="M4 17H6V18H8V19H10V20H8V19H6V18H4Z" fill="#e3731b"/></g><path d="M5 7H9V11H8V18H7V22H6V25H5V27H3V24H0V22H1V20H2V18H3V15H4V11H3V8H5Z" fill="#412139"/><path d="M5 8H8V10H7V17H6V21H5V23H4V24H3V23H1V22H2V20H3V18H4V15H5V10H4V9H5Z" fill="#d92b42"/><path d="M5 10H6V15H5V18H4V20H3V22H2V20H3V18H4V15H5Z" fill="#ff6b5c"/><path d="M5 8h2v1h-2Z" fill="#ff9985"/><path d="M6 11h1v5h-1Z" fill="#971a42"/><g transform="translate(36 0) scale(-1 1)"><path d="M5 7H9V11H8V18H7V22H6V25H5V27H3V24H0V22H1V20H2V18H3V15H4V11H3V8H5Z" fill="#412139"/><path d="M5 8H8V10H7V17H6V21H5V23H4V24H3V23H1V22H2V20H3V18H4V15H5V10H4V9H5Z" fill="#d92b42"/><path d="M5 10H6V15H5V18H4V20H3V22H2V20H3V18H4V15H5Z" fill="#ff6b5c"/><path d="M5 8h2v1h-2Z" fill="#ff9985"/><path d="M6 11h1v5h-1Z" fill="#971a42"/></g><path d="M14 19H22V24H21V27H22V29H24V30H26V33H10V30H12V29H14V27H15V24H14Z" fill="#412139"/><path d="M15 22H21V24H20V28H21V30H23V31H13V30H15V28H16V24H15Z" fill="#e3731b"/><path d="M16 23h3v5h-3Z" fill="#ffb625"/><path d="M16 24h1v4h-1Z" fill="#fffbd1"/><path d="M15 28h4v2h-4Z" fill="#ffe566"/><path d="M13 30h9v1h-9Z" fill="#ffb625"/><path d="M7 4H29V11H28V15H27V17H26V19H24V21H22V22H20V23H16V22H14V21H12V19H10V17H9V15H8V11H7Z" fill="#412139"/><path d="M8 5H28V11H27V15H26V17H25V19H23V20H21V21H19V22H17V21H15V20H13V19H11V17H10V15H9V11H8Z" fill="#e3731b"/><path d="M8 6H26V11H25V15H24V17H22V19H19V20H15V19H13V18H11V16H10V13H9V10H8Z" fill="#ffb625"/><path d="M9 6H17V10H15V15H14V18H12V16H11V13H10V10H9Z" fill="#ffe566"/><path d="M10 7h2v5h-2Z" fill="#fffbd1"/><path d="M11 12h2v3h-2Z" fill="#fffbd1"/><path d="M24 7h2v4h-2Z" fill="#ffe566"/><path d="M23 11h2v3h-2Z" fill="#ffe566"/><path d="M23 17h2v1h-2Z" fill="#99401c"/><path d="M17 20h3v1h-3Z" fill="#ffe566"/><path d="M6 2H30V3H31V6H29V7H7V6H5V3H6Z" fill="#412139"/><path d="M6 3h24v2h-24Z" fill="#ffb625"/><path d="M7 3h21v1h-21Z" fill="#ffe566"/><path d="M8 3h6v1h-6Z" fill="#fffbd1"/><path d="M7 5h22v1h-22Z" fill="#e3731b"/><path d="M18 3h3v2h-3Z" fill="#fffbd1"/><path d="M27 4h2v1h-2Z" fill="#e3731b"/><path d="M16 9H20V10H22V12H23V16H22V18H20V19H16V18H14V16H13V12H14V10H16Z" fill="#412139"/><path d="M16 10H20V11H21V12H22V13H14V12H15V11H16Z" fill="#f34038"/><path d="M16 11h2v1h-2Z" fill="#ffac7e"/><path d="M14 15H22V16H21V17H20V18H16V17H15V16H14Z" fill="#fffbd1"/><path d="M16 12h4v4h-4Z" fill="#412139"/><path d="M17 13h2v2h-2Z" fill="#fffbd1"/><path d="M10 31h16v2h-16Z" fill="#412139"/><path d="M11 31h14v1h-14Z" fill="#ffe566"/><path d="M9 32H27V37H28V40H8V37H9Z" fill="#412139"/><path d="M10 33h16v4h-16Z" fill="#514368"/><path d="M11 33h2v4h-2Z" fill="#76619c"/><path d="M24 33h2v4h-2Z" fill="#362945"/><path d="M9 38h18v1h-18Z" fill="#795278"/><path d="M13 33h10v4h-10Z" fill="#412139"/><path d="M14 34h8v2h-8Z" fill="#ffb625"/><path d="M14 34h6v1h-6Z" fill="#fffbd1"/><g transform="translate(28 15) scale(0.65)"><path d="M-1 -4H1V-1H4V1H1V4H-1V1H-4V-1H-1Z" fill="#fffbd1"/><path d="M-1 -1h2v2h-2Z" fill="#fff"/></g></g></svg></span></template>
+<template id="trainer-22" data-name="전진"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    <path transform="translate(78 19) scale(1.15)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path></svg><img class="coach" loading="lazy" src="./images/trainers/1b3baa7fca51.png" alt="전진" data-person="volkner"><img class="vip-pokemon" alt="" style="left: 29%; width: 40%; height: 60%;"><img class="vip-pokemon" alt="" style="left: 71%; width: 40%; height: 60%; transform: translateX(-50%) scaleX(-1);"></span></template>
+<template id="trainer-23" data-name="대엽"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    <path transform="translate(78 19) scale(1.15)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path></svg><img class="coach" loading="lazy" src="./images/trainers/3b7d00527c07.png" alt="대엽" data-person="flint"><img class="vip-pokemon" alt="" style="left: 29%; width: 40%; height: 60%;"><img class="vip-pokemon" alt="" style="left: 71%; width: 40%; height: 60%; transform: translateX(-50%) scaleX(-1);"></span></template>
+<template id="trainer-24" data-name="볼가이"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/8d47074fb58c.png" alt="볼가이" data-person="ballguy"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(4 14) scale(2)" shape-rendering="crispEdges"><path d="M2 34h30v2h-30Z" fill="#502a3544"/><g transform="translate(1 28)"><g transform="translate(0 0)"><path d="M2 0H20V1H22V5H21V6H18V7H4V6H1V5H0V1H2Z" fill="#412139"/><path d="M1 1H21V5H18V6H4V5H1Z" fill="#99401c"/><path d="M1 2h16v3h-16Z" fill="#e3731b"/><path d="M4 4h11v2h-11Z" fill="#ffb625"/><path d="M2 2h2v3h-2Z" fill="#ffe566"/><path d="M7 3h3v3h-3Z" fill="#fffbd1"/><path d="M14 3h2v3h-2Z" fill="#ffe566"/><path d="M19 2h2v3h-2Z" fill="#ffb625"/><path d="M4 -3H18V-2H21V-1H22V2H21V3H18V4H4V3H1V2H0V-1H1V-2H4Z" fill="#412139"/><path d="M4 -2H18V-1H21V2H18V3H4V2H1V-1H4Z" fill="#ffe566"/><path d="M4 -2h11v1h-11Z" fill="#fffbd1"/><path d="M2 -1h3v1h-3Z" fill="#fffbd1"/><path d="M4 1h14v1h-14Z" fill="#ffb625"/><path d="M6 0h10v1h-10Z" fill="#e3731b"/><path d="M8 -1h5v1h-5Z" fill="#ffb625"/></g><g transform="translate(0 -4)"><path d="M2 0H20V1H22V5H21V6H18V7H4V6H1V5H0V1H2Z" fill="#412139"/><path d="M1 1H21V5H18V6H4V5H1Z" fill="#99401c"/><path d="M1 2h16v3h-16Z" fill="#e3731b"/><path d="M4 4h11v2h-11Z" fill="#ffb625"/><path d="M2 2h2v3h-2Z" fill="#ffe566"/><path d="M7 3h3v3h-3Z" fill="#fffbd1"/><path d="M14 3h2v3h-2Z" fill="#ffe566"/><path d="M19 2h2v3h-2Z" fill="#ffb625"/><path d="M4 -3H18V-2H21V-1H22V2H21V3H18V4H4V3H1V2H0V-1H1V-2H4Z" fill="#412139"/><path d="M4 -2H18V-1H21V2H18V3H4V2H1V-1H4Z" fill="#ffe566"/><path d="M4 -2h11v1h-11Z" fill="#fffbd1"/><path d="M2 -1h3v1h-3Z" fill="#fffbd1"/><path d="M4 1h14v1h-14Z" fill="#ffb625"/><path d="M6 0h10v1h-10Z" fill="#e3731b"/><path d="M8 -1h5v1h-5Z" fill="#ffb625"/></g><g transform="translate(0 -8)"><path d="M2 0H20V1H22V5H21V6H18V7H4V6H1V5H0V1H2Z" fill="#412139"/><path d="M1 1H21V5H18V6H4V5H1Z" fill="#99401c"/><path d="M1 2h16v3h-16Z" fill="#e3731b"/><path d="M4 4h11v2h-11Z" fill="#ffb625"/><path d="M2 2h2v3h-2Z" fill="#ffe566"/><path d="M7 3h3v3h-3Z" fill="#fffbd1"/><path d="M14 3h2v3h-2Z" fill="#ffe566"/><path d="M19 2h2v3h-2Z" fill="#ffb625"/><path d="M4 -3H18V-2H21V-1H22V2H21V3H18V4H4V3H1V2H0V-1H1V-2H4Z" fill="#412139"/><path d="M4 -2H18V-1H21V2H18V3H4V2H1V-1H4Z" fill="#ffe566"/><path d="M4 -2h11v1h-11Z" fill="#fffbd1"/><path d="M2 -1h3v1h-3Z" fill="#fffbd1"/><path d="M4 1h14v1h-14Z" fill="#ffb625"/><path d="M6 0h10v1h-10Z" fill="#e3731b"/><path d="M8 -1h5v1h-5Z" fill="#ffb625"/></g><g transform="translate(0 -12)"><path d="M2 0H20V1H22V5H21V6H18V7H4V6H1V5H0V1H2Z" fill="#412139"/><path d="M1 1H21V5H18V6H4V5H1Z" fill="#99401c"/><path d="M1 2h16v3h-16Z" fill="#e3731b"/><path d="M4 4h11v2h-11Z" fill="#ffb625"/><path d="M2 2h2v3h-2Z" fill="#ffe566"/><path d="M7 3h3v3h-3Z" fill="#fffbd1"/><path d="M14 3h2v3h-2Z" fill="#ffe566"/><path d="M19 2h2v3h-2Z" fill="#ffb625"/><path d="M4 -3H18V-2H21V-1H22V2H21V3H18V4H4V3H1V2H0V-1H1V-2H4Z" fill="#412139"/><path d="M4 -2H18V-1H21V2H18V3H4V2H1V-1H4Z" fill="#ffe566"/><path d="M4 -2h11v1h-11Z" fill="#fffbd1"/><path d="M2 -1h3v1h-3Z" fill="#fffbd1"/><path d="M4 1h14v1h-14Z" fill="#ffb625"/><path d="M6 0h10v1h-10Z" fill="#e3731b"/><path d="M8 -1h5v1h-5Z" fill="#ffb625"/></g><g transform="translate(0 -16)"><path d="M2 0H20V1H22V5H21V6H18V7H4V6H1V5H0V1H2Z" fill="#412139"/><path d="M1 1H21V5H18V6H4V5H1Z" fill="#99401c"/><path d="M1 2h16v3h-16Z" fill="#e3731b"/><path d="M4 4h11v2h-11Z" fill="#ffb625"/><path d="M2 2h2v3h-2Z" fill="#ffe566"/><path d="M7 3h3v3h-3Z" fill="#fffbd1"/><path d="M14 3h2v3h-2Z" fill="#ffe566"/><path d="M19 2h2v3h-2Z" fill="#ffb625"/><path d="M4 -3H18V-2H21V-1H22V2H21V3H18V4H4V3H1V2H0V-1H1V-2H4Z" fill="#412139"/><path d="M4 -2H18V-1H21V2H18V3H4V2H1V-1H4Z" fill="#ffe566"/><path d="M4 -2h11v1h-11Z" fill="#fffbd1"/><path d="M2 -1h3v1h-3Z" fill="#fffbd1"/><path d="M4 1h14v1h-14Z" fill="#ffb625"/><path d="M6 0h10v1h-10Z" fill="#e3731b"/><path d="M8 -1h5v1h-5Z" fill="#ffb625"/></g></g></g><g transform="translate(51 68) rotate(-13)"><g transform="translate(-2 3)"><circle r="21" fill="#99401c" stroke="#412139" stroke-width="2.5"/></g><circle r="21" fill="#ffb625" stroke="#412139" stroke-width="2.5"/><circle r="19" fill="none" stroke="#ffe566" stroke-width="2"/><g transform="rotate(0)"><path d="M-3 -20h6v6h-6Z" fill="#fff9c4"/></g><g transform="rotate(45)"><path d="M-3 -20h6v6h-6Z" fill="#fffbd1"/></g><g transform="rotate(90)"><path d="M-3 -20h6v6h-6Z" fill="#fff9c4"/></g><g transform="rotate(135)"><path d="M-3 -20h6v6h-6Z" fill="#fffbd1"/></g><g transform="rotate(180)"><path d="M-3 -20h6v6h-6Z" fill="#fff9c4"/></g><g transform="rotate(225)"><path d="M-3 -20h6v6h-6Z" fill="#fffbd1"/></g><g transform="rotate(270)"><path d="M-3 -20h6v6h-6Z" fill="#fff9c4"/></g><g transform="rotate(315)"><path d="M-3 -20h6v6h-6Z" fill="#fffbd1"/></g><circle r="14.5" fill="#e3731b" stroke="#99401c" stroke-width="1.6"/><circle r="13.1" fill="#d56315" stroke="#ffe566" stroke-width="1.3"/><path d="M0 -11 3 -4 11 -3 5 2 7 10 0 6 -7 10 -5 2 -11 -3 -3 -4Z" fill="#97361d"/><path d="M0 -12 3 -5 11 -4 5 1 7 8 0 5 -7 8 -5 1 -11 -4 -3 -5Z" fill="#fffbd1"/><path d="M0 -12V0L-7 8 0 5 7 8 5 1 11 -4 3 -5Z" fill="#ffe566"/></g><g transform="translate(62 48) scale(1.5)"><path d="M-1 -4H1V-1H4V1H1V4H-1V1H-4V-1H-1Z" fill="#fffbd1"/><path d="M-1 -1h2v2h-2Z" fill="#fff"/></g></svg></span></template>
+<template id="trainer-27" data-name="람다"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/a72c9d1942de.png" alt="람다" data-person="petrel"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(25 44) rotate(-11) scale(0.7)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#353652"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">?</text></g></g><g transform="translate(39 66) rotate(-11) scale(0.78)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#0e887f"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">2</text></g></g></svg></span></template>
+<template id="trainer-28" data-name="아테나"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/fddc983a0f9c.png" alt="아테나" data-person="ariana"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(25 44) rotate(-11) scale(0.7)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#353652"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">?</text></g></g><g transform="translate(39 66) rotate(-11) scale(0.78)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#0e887f"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">3</text></g></g></svg></span></template>
+<template id="trainer-29" data-name="비주기"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/44a80c7f8d4d.png" alt="비주기" data-person="giovanni"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(25 44) rotate(-11) scale(0.7)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#353652"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">?</text></g></g><g transform="translate(39 66) rotate(-11) scale(0.78)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#0e887f"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">4</text></g></g></svg></span></template>
+<template id="trainer-30" data-name="블래리"><span class="vip-scene" aria-hidden="true"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#fff" opacity=".72" d="M0 36H8V30H20V24H32V31H40V37H49V42H0ZM122 48V41H131V35H140V29H156V48Z"></path>
+    <path fill="#306c50" d="M0 61H11V57H19V60H32V56H43V62H53V58H92V54H101V58H123V54H131V57H145V52H156V76H0Z"></path>
+    <path fill="#9aca50" d="M0 65L156 60V103H0Z"></path><path fill="#e38448" d="M0 87L156 67V91L0 114Z"></path>
+    <path stroke="#fff1c1" stroke-width="2" d="M0 86L156 66M0 98L156 77M0 111L156 90"></path>
+    <path transform="translate(17 18) scale(0.87)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(137 16) scale(0.6)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path><path transform="translate(50 12) scale(0.42)" fill="#fff5a2" stroke="#fffce3" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z"></path>
+    </svg><img class="coach" loading="lazy" src="./images/trainers/28e9c7fc647e.png" alt="블래리" data-person="grimsley"><svg viewBox="0 0 156 103" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" class="prize"><g transform="translate(25 40) rotate(-11) scale(0.68)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#16885e"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">+2</text></g></g><g transform="translate(44 76) rotate(-11) scale(0.64)" stroke="#231e34" stroke-width="2.4">
+    <circle r="31" cy="4" fill="#51415d"></circle><circle r="31" fill="#c3293d"></circle>
+    <circle r="26.5" fill="none" stroke="#fff4c9" stroke-width="6" stroke-dasharray="10.4 10.4"></circle>
+    <circle r="21" stroke-width="1.4" stroke-opacity=".4" fill="none"></circle>
+    <g stroke="none"><text x="0" y="12" text-anchor="middle" fill="#fffbed" font-family="Arial,sans-serif" font-size="35" font-weight="1000">−1</text></g></g></svg></span></template>
+</body></html>

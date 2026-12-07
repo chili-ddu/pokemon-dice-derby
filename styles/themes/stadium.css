@@ -1,0 +1,19 @@
+#hallAction span{
+  --start-ink:#0c2e83;--idle-ink:#0c224b;--ready-ink:#3c30cc;--slant:-16deg;
+  font-family:"Arial Black",system-ui,sans-serif;font-size:min(42px,24.4cqw);letter-spacing:-.025em;
+  -webkit-text-stroke-color:#dcf9ff;
+}
+:root{--deep:#090f24;--head:#152c48;--trim:#53ffcf;--shine:#b5ffe7;--rim:#257c89;--paper:#101e36;--ink:#f3f9ff;--line:#2a405c;--sub:#a2bcd5;--blank:#456581;--tint:#193a50;--action:#69e7ee;--red:#ff8496;--pink:#422438;--card:#e8f4ff}
+#oval{filter:brightness(.83) saturate(.94) hue-rotate(12deg)}
+#track:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#70faff47,transparent 32%),linear-gradient(225deg,#7dbaff55,transparent 34%),linear-gradient(#091b4855,transparent 55%,#071d5540);pointer-events:none}
+#myRecords,#introCaption,.onair,#mapView{border-radius:4px}#introCaption{border-left:4px solid var(--trim)}
+.roll-slot b{font-weight:950;text-shadow:0 0 6px #47fdd85e;letter-spacing:.12px}
+#hallRoster h2{background:repeating-linear-gradient(115deg,transparent 0 9px,#62ecff08 9px 11px),var(--head)}
+#hallRoster h2:after{content:"";margin-left:auto;margin-right:11px;width:20px;height:9px;transform:skewX(-24deg);background:repeating-linear-gradient(90deg,#4ee8cd 0 4px,transparent 4px 7px);opacity:.57}
+.mark{width:42%;bottom:0;right:0}
+#seats :is(.fill-bot,.queue-arrow,.remove-bot)::before{border-radius:7px}
+#chipCounts button:before{opacity:.42}#chipCounts .stack-disc{filter:drop-shadow(0 0 1px #fff9)}
+.market-title:after{content:"";height:1px;background:linear-gradient(90deg,#3a779a,transparent);flex:auto;margin-left:5px}
+.rank-heading .show{background:#79f5da;color:#143251}.rank-heading .place{background:#90ceff;color:#102c51}.rank-heading .win{background:#ffdf64;color:#482d12}
+.rank-bet .spot[data-limit="3"]{background:#ddfff6;border-color:#79dec9}.rank-bet .spot[data-limit="2"]{background:#e5f2ff;border-color:#8ac3ed}.rank-bet .spot[data-limit="1"]{background:#fff2cf;border-color:#e9ba6c}
+.face{background:linear-gradient(135deg,white,#deeeff);border-color:#96b3cb;color:#0e253c}
