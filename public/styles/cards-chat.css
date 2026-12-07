@@ -1,0 +1,263 @@
+/* Trainer cards */
+#matchDialog:has(.vip-pair){width:min(calc(96vw / var(--game-scale)),440px);max-width:calc(96vw / var(--game-scale));max-height:calc(94dvh / var(--game-scale))}
+#matchDialog:has(.vip-pair){--pad:12px;--bottom:12px}
+#matchDialog:has(.vip-pair) .choice-tip{text-align:center;margin-top:14px}
+.vip-pair,.vip-owned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vip-owned{margin:10px 0 16px;gap:12px 8px}
+.vip-card{--ink:#153e5b;--hue:#2783b9;--glow:#8ae9ff;display:flex;flex-direction:column;min-width:0;text-align:center;position:relative;border:1px solid #795127;border-radius:12px;padding:4px;background:linear-gradient(125deg,#ffe38a 6%,#fff7b5 14%,#d29334 32%,#ffeaa0 48%,#fff4b3 53%,#c6872b 78%,#ffe89b 95%);box-shadow:0 2px 0 #885c28,0 4px 6px #4c351e3d;color:#1f3535;isolation:isolate;line-height:1.3;letter-spacing:-.3px;font-family:inherit;container-type:inline-size}
+.vip-card[data-art=dice],.vip-card[data-art=risk]{--ink:#812738;--hue:#cc4146;--glow:#ffc469}
+.vip-card[data-art=late],.vip-card[data-art=side]{--ink:#482867;--hue:#8352b8;--glow:#f4aafa}
+.vip-card[data-art=gift],.vip-card[data-art=pig]{--ink:#0b5046;--hue:#148878;--glow:#adf583}
+.vip-card[data-art=high]{--ink:#76390c;--hue:#df771d;--glow:#ffe36a}
+.vip-card[data-art=extra][data-dark]{--ink:#292940;--hue:#535885;--glow:#bdbbff}
+.vip-inner{display:flex;flex:1;flex-direction:column;border-radius:8px;border:1.5px solid var(--ink);overflow:hidden;background:#fff8df;width:100%}
+.vip-top{display:flex;align-items:center;gap:5px;padding:3px 7px 4px;background:var(--ink);color:#ffe496;font:italic 1000 13px/1.12 Arial,sans-serif;letter-spacing:1px}
+.vip-top:before{content:'';width:13px;height:11px;background:currentColor;clip-path:polygon(0 13%,26% 44%,50% 0,74% 44%,100% 13%,85% 85%,15% 85%)}
+.vip-scene{position:relative;display:block;background:repeating-conic-gradient(from 0deg at 50% 73%,#ffffff24 0 10deg,transparent 10deg 22.5deg),radial-gradient(ellipse at 50% 82%,#fffbd2 4%,var(--glow) 40%,var(--hue) 87%);overflow:hidden;border-bottom:2px solid var(--ink);aspect-ratio:156/103}
+.vip-scene svg{display:block;width:100%;height:100%;overflow:visible}
+.vip-scene .vip-pokemon{position:absolute;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 2px 0 #3c26376b);transform:translateX(-50%);bottom:13%;object-position:center bottom}
+.vip-copy{display:flex;flex-direction:column;align-items:stretch;flex:1;padding:9px 5px 7px;gap:5px;background:linear-gradient(115deg,#fff6d7,#fffdf1 47%,#fff1cc)}
+.vip-copy strong{font-size:clamp(13px,10.4cqw,18px);line-height:1.22;font-weight:900;letter-spacing:-.65px;color:var(--ink);word-break:keep-all}
+.vip-rule{font-size:clamp(11px,8.3cqw,13.5px);font-weight:600;line-height:1.43;text-wrap:balance;word-break:keep-all;white-space:pre-line;color:#3b4239}
+.vip-pay{display:grid;place-content:center;background:var(--ink);color:#fff1bc;padding:6px 1px 7px;min-height:32px;font-size:clamp(12px,8.7cqw,15px);font-weight:850;white-space:pre-line;letter-spacing:-.3px}
+.vip-card.offer[aria-pressed=true]{outline:3px solid #167044;outline-offset:1px}
+.vip-pair:has([aria-pressed=true]) [aria-pressed=false]{opacity:.72}
+.vip-card.offer:focus-visible{outline:3px solid #1265b1;outline-offset:2px}
+@media(hover:hover){.vip-card.offer:hover:enabled{transform:translateY(-3px);box-shadow:0 2px 0 #885c28,0 7px 12px #49352144}}
+.vip-card.offer:active:enabled{transform:translateY(2px)}
+@media(prefers-reduced-motion:no-preference){
+ .vip-card.offer{animation:deal-vip .25s ease-out backwards;transition:transform .15s}
+ .vip-card.offer+.offer{animation-delay:.075s}
+ @keyframes deal-vip{from{opacity:0;transform:translateY(11px) rotate(2deg)}}
+}
+@media(max-width:350px){.vip-pair{gap:6px}.vip-copy{padding-inline:3px}#matchDialog:has(.vip-pair){--pad:8px;--bottom:6px}}
+@media(max-height:620px){.vip-pair .vip-copy{padding-block:6px}}
+.vip-pay.vip-boost{display:flex;justify-content:space-evenly;align-items:center}
+.vip-boost span{display:flex;align-items:center;gap:2px}
+.vip-boost img{width:clamp(15px,11cqw,20px);height:auto;object-fit:contain}
+.vip-card[data-art=side] .vip-pay{font-variant-numeric:tabular-nums;gap:1px;padding-block:3px}
+.vip-card .vip-who,.vip-card .vip-line{display:flex;align-items:center;justify-content:center;gap:4px}
+.vip-card .vip-line{white-space:nowrap;line-height:1.15}
+.vip-card .vip-icon{display:block;width:1.55em;height:1.55em;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 1px 0 #fff7)}
+.vip-who .vip-icon+.vip-icon{margin-left:-6px}
+.vip-card .vip-line .vip-icon{width:1.65em;height:1.65em}
+.vip-card[data-art=fav] .vip-pay{padding-block:3px}
+.vip-card[data-art=side] .vip-copy,.vip-card[data-art=fav] .vip-copy{padding-block:5px}
+.vip-card[data-art=side] .vip-copy{gap:3px}
+
+
+/* Keep the measured lobby layout until the first room snapshot selects the view. */
+.booting main,.booting dialog{visibility:hidden}
+.booting dialog::backdrop{background:transparent}
+#bootScreen{position:fixed;inset:0;margin:auto;z-index:9999;width:100%;display:grid;align-content:center;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 46%,#255842,#163b31 68%);box-shadow:0 0 60px #091c1a77}
+.boot-track{margin:0 -16px;transform:rotate(-6deg);border-block:4px solid #ffe5a2;box-shadow:0 5px #bb6439,0 -5px #bb6439,0 12px #0b241b44;background:#ee9753}
+.boot-track>div{height:36px;position:relative;background:linear-gradient(#f7ad5c,#f7ad5c 4px,#f3a055 4px)}
+.boot-track>div+div:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:repeating-linear-gradient(90deg,#ffebad 0 24px,transparent 24px 40px);animation:roadRoll .42s linear infinite}
+@keyframes roadRoll{to{background-position:-40px 0}}
+.boot-track .walker{position:absolute;bottom:12px;left:34%;width:54px;height:54px;transform:translateX(-50%) rotate(6deg);filter:drop-shadow(0 3px 0 #702d1f45)}
+.boot-track .walker>img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.boot-track>div:nth-child(2) .walker{left:66%}
+.boot-track>div:nth-child(3) .walker{left:46%}
+.boot-copy{position:relative;margin-top:54px;min-height:72px;container-type:inline-size}
+.boot-copy strong{font:italic 1000 25px/1.2 system-ui,sans-serif;letter-spacing:2px;color:#ffda7f;text-shadow:0 3px #0f3027}
+.boot-copy strong:has(b){
+  display:inline-block;transform:skew(-7deg);white-space:nowrap;color:white;
+  font:1000 min(8.5cqw,46px)/1.25 system-ui,sans-serif;letter-spacing:-.04em;word-spacing:.12em;
+  paint-order:stroke fill;-webkit-text-stroke:.12em #172e59;text-shadow:none;filter:drop-shadow(0 .09em #13224c);
+}
+.boot-copy strong b{font-weight:inherit;color:#ffda37}
+@media(max-height:380px){
+  .boot-copy{margin-top:42px}
+  .boot-copy strong:has(b){font-size:min(8.5cqw,34px)}
+  #bootScreen:has(#bootRetry:not([hidden])) .boot-track>div{height:30px}
+  #bootScreen:has(#bootRetry:not([hidden])) .walker{width:44px;height:44px;bottom:8px}
+  #bootScreen #bootRetry{margin-top:0}
+}
+#bootStatus{margin:9px 12px;color:#fff4d9;font-size:14px;font-weight:600}
+#bootRetry{margin-top:10px;padding:10px 22px;border:0;border-radius:12px;background:#ffcf70;color:#37270f;font-size:15px;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.boot-track>div+div:before{animation:none}}
+/* The input stays above the scrolling markets. Chat never captures track gestures. */
+#raceChat{
+  --chat-left:calc(env(safe-area-inset-left,0px) / var(--game-scale));
+  --chat-right:calc(env(safe-area-inset-right,0px) / var(--game-scale));
+  grid-row:1;min-width:0;display:flex;align-items:center;margin:5px 7px 1px;padding:0 2px;gap:2px;border:1px solid #c6b995;border-radius:12px;background:#fffdf4;color:#456955;box-shadow:inset 0 1px 2px #59391912}
+#raceChat[hidden]{display:none}
+/* Only animate the camera row. Browser scroll compensation must stay synchronous. */
+html.typing-chat{overflow:clip}
+html.typing-chat main{translate:0 var(--chat-pan,0px);transform:translateY(var(--chat-crop,0px))}
+html.typing-chat.pinned-chat,html.typing-chat.pinned-chat body{overflow:hidden;overscroll-behavior:none}
+html.typing-chat.pinned-chat main{position:fixed;inset:0 0 auto}
+@media(prefers-reduced-motion:no-preference){
+  html.typing-chat main{transition:transform .32s cubic-bezier(.32,.12,.26,1)}
+  html.typing-chat .boards{transition:grid-template-rows .32s cubic-bezier(.32,.12,.26,1)}
+}
+#raceChat:focus-within{border-color:#277257;box-shadow:0 0 0 1px #277257}
+#raceChat #chatInput{margin:0;width:0;min-width:0;flex:1 1 0;border:0;background:transparent;color:#193d31;font:inherit;font-size:16px;line-height:1.25;outline:0;padding:7px 0}
+#raceChat #chatInput::placeholder,#raceChat #chatInput[contenteditable]:empty:before{font-size:13px;color:#6b786b}
+#raceChat #chatInput[contenteditable]{white-space:pre;overflow:hidden;min-height:34px;cursor:text;-webkit-user-select:text;user-select:text}
+#raceChat #chatInput[contenteditable]:empty:before{content:attr(placeholder);pointer-events:none;float:left;height:0;line-height:20px}
+#raceChat button{flex:none;display:grid;place-items:center;width:40px;min-height:30px;margin:2px 0;border-radius:9px;color:#fff9dd;background:#1b5943;padding:4px}
+#raceChat button:disabled{opacity:1;color:#718473;background:#e4eadb;cursor:default}
+#raceChat button:focus-visible{outline:2px solid #204c3d;outline-offset:-2px}
+#raceChat #chatHistoryButton{width:35px;background:transparent;color:#39694f}
+#raceChat #chatHistoryButton:is(:hover,:focus-visible,:active){background:#e2eddb}
+/* Span the track and tray rows without moving the composer or the board below. */
+.chat-history{position:absolute;grid-area:1/1/3/2;inset:9px 7px 0;z-index:12;list-style:none;margin:0;padding:9px 10px 6px;
+  background:linear-gradient(180deg,rgba(9,33,30,.58),rgba(8,32,29,.72));color:#fffdf4;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  border:1px solid #fff7d94d;border-radius:15px 15px 9px 9px;box-shadow:0 -3px 12px #06221e33,inset 0 1px #ffffff0c;
+  text-shadow:0 1px 2px #031910b3;overscroll-behavior:contain;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#fff7dc80 transparent;touch-action:pan-y}
+.chat-history:not([hidden]){display:flex;flex-direction:column}
+.chat-history:empty::before{content:'아직 채팅이 없어.';margin:auto;align-self:center;font-size:14px;color:#fff9e5}
+.chat-history li{flex:none;padding:7px 2px;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:550;line-height:1.5}
+.chat-history li:first-child{margin-top:auto}
+.chat-history li+li{border-top:1px solid #fff6d822}
+.chat-history header{display:flex;align-items:center;gap:4px;font-size:13px;color:#ffdc8a;max-width:44%;flex:none}
+.chat-history strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-history .seat-chip{width:14px;--side:1px;--lip:1px;margin:0}
+.chat-history small{flex:none;font-size:10px;font-weight:750;background:#d5f1dc;color:#154431;text-shadow:none;border-radius:4px;padding:0 4px}
+.chat-history time{flex:none;margin-left:auto;color:#e3ebdf;font-size:11px;font-variant-numeric:tabular-nums}
+.chat-history bdi{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-history .unconfirmed time::before{content:"전송 미확인";display:block;color:#ffcf96}
+#raceChat #chatHistoryButton[aria-expanded=true]{background:#dcebdc;color:#174c36}
+#chatHistoryButton[aria-expanded=true] .chat-bubble,#chatHistoryButton[aria-expanded=false] .chat-fold{display:none}
+.boards:has(.chat-history:not([hidden])) #raceChat{border-color:#398060}
+@media(prefers-reduced-motion:no-preference){
+  .chat-history:not([hidden]){animation:expand-chat .24s cubic-bezier(.22,.75,.26,1)}
+  @keyframes expand-chat{from{transform:translateY(14px);opacity:0;clip-path:inset(100% 0 0 round 15px)}to{transform:translateY(0);opacity:1;clip-path:inset(0 round 15px)}}
+}
+/* Stack messages upward from the top edge of the dice tray. */
+.inHall #track:has(.chat-line) #introCaption{bottom:calc(var(--feed-height,0px) + 10px)}
+.inHall #track.chat-tight #introCaption{opacity:0}
+#chatFeed{position:absolute;z-index:1010;bottom:5px;left:8px;right:8px;max-height:calc(100% - 68px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;overflow:clip;pointer-events:none;text-align:left}
+.chat-line{display:block;flex:none;max-width:100%;padding:2px 3px;color:white;font:750 13px/1.35 system-ui,sans-serif;overflow-wrap:anywhere;text-shadow:-1px -1px #15251f,0 -1px #15251f,1px -1px #15251f,-1px 0 #15251f,1px 0 #15251f,-1px 1px #15251f,0 1px #15251f,1px 1px #15251f,0 2px 3px #071811cc}
+.chat-line b{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:#ffdb86;font-weight:800;font-size:12px}
+.chat-line .seat-chip{width:13px;--side:1px;--lip:1px;margin-bottom:1px}
+.chat-line bdi{min-width:0;white-space:pre-wrap}
+.chat-line.unconfirmed::after{content:"전송 미확인";color:#ffdc89;margin-left:5px;font-size:11px}
+.inHall #chatFeed{max-height:calc(100% - 53px)}
+body:not(.inHall) .arena:not(.low) #liveProfile:not([hidden])~#chatFeed{max-height:calc(100% - 106px)}
+body:not(.inHall) .arena.low #chatFeed{max-height:calc(100% - 40px);right:106px}
+body:not(.inHall) .arena.low #liveProfile:not([hidden])~#chatFeed{left:74px}
+.arena.low .chat-line{font-size:12px;line-height:16px}
+@media(prefers-reduced-motion:no-preference){
+  .chat-line{animation:chat-arrive .18s ease-out,chat-leave .5s ease-in calc(var(--chat-duration) - .5s) forwards}
+  @keyframes chat-arrive{from{opacity:0;transform:translateY(5px)}}
+  @keyframes chat-leave{to{opacity:0}}
+}
+/* Keep the betting grid still as each player collects up to three cards. */
+.vip-hand{display:flex;align-items:center;pointer-events:none;transform:translateX(5px)}
+.vip-hand .vip-mini:first-child:not(:only-child){transform:rotate(-6deg);transform-origin:bottom right}
+.vip-hand .vip-mini:last-child:not(:only-child){transform:rotate(5deg);transform-origin:bottom left}
+.vip-mini{position:relative;display:block;width:22.4px;height:34.72px;flex:none;filter:drop-shadow(-1px 1px 1px #35271655)}
+.vip-mini+.vip-mini{margin-left:-9px}
+.vip-mini .vip-card{position:absolute;inset:0 auto auto 0;width:160px;height:248px;transform-origin:top left;transform:scale(.14);border-width:3px}
+@container (max-width:350px){.vip-mini+.vip-mini{margin-left:-12px}}
+.vip-owned.inspect{grid-template-columns:1fr;gap:8px}
+.inspect .vip-inner{display:grid;grid-template-columns:31% 1fr;grid-template-rows:1fr auto}
+.inspect .vip-top{display:none}
+.inspect .vip-scene{grid-row:1/3;align-self:stretch;aspect-ratio:auto;border:0}
+.inspect .vip-scene svg{position:absolute;inset:0}
+.inspect .vip-copy{padding:6px 3px;gap:3px}
+.inspect .vip-copy strong{font-size:15px}
+.inspect .vip-rule{font-size:12px;line-height:1.3}
+.inspect .vip-pay{font-size:12px;min-height:24px;padding:4px 1px}
+.inspect .vip-boost img{width:16px}
+.vip-top .trainer-cap{margin-left:auto;flex:none;width:23px;height:16px;display:block}
+.vip-card .coach{position:absolute;right:-8%;bottom:0;height:98%;width:auto;image-rendering:pixelated;filter:drop-shadow(-1px 0px 0px #fff7da) drop-shadow(1px -1px 0px #fff7da)}
+.vip-card .vip-top{font:900 12px/1.2 'Apple SD Gothic Neo',sans-serif;letter-spacing:0;color:#fff2c1;padding:5px 7px}
+.vip-card .vip-top:before{width:12px;height:12px;clip-path:none;border-radius:100%;background:radial-gradient(circle,#fff4c6 0 14%,var(--ink) 15% 25%,transparent 26%),linear-gradient(#fff4c6 43%,transparent 43% 56%,#fff4c6 56%);transform:rotate(-25deg)}
+.vip-card .vip-pokemon{left:23%!important;bottom:7%;width:39%!important;height:60%!important;filter:drop-shadow(0 2px 0 #142a4655) drop-shadow(1px -1px 0px #fff2ce)}
+.vip-card .vip-scene{background:repeating-conic-gradient(from 0deg at 65% 53%,#ffffff27 0 9deg,transparent 9deg 22.5deg),radial-gradient(ellipse at 60% 65%,#fffde1 2%,var(--glow) 41%,var(--hue) 88%)}
+.vip-card .vip-inner{display:grid;grid-template-rows:24px auto 1fr 34px}
+.vip-card .vip-top{padding-block:0}
+.vip-card .vip-scene{width:100%;align-self:start}
+.vip-card .vip-copy{display:grid;grid-template-rows:auto 1fr;gap:4px;padding:6px 4px 9px}
+.vip-card .vip-copy strong{display:flex;align-items:center;justify-content:center;height:1.55em;line-height:1.25}
+.vip-card .vip-pay{display:flex;align-items:center;justify-content:center;padding:0 2px;line-height:1.25}
+.vip-card .vip-line{line-height:1.25}
+.vip-card .vip-top{padding-block:0;align-items:center}
+.vip-card .trainer-name,.vip-card .trainer-effect{display:block;line-height:1;white-space:nowrap}
+.vip-card .trainer-name{transform:translateY(1px)}
+.vip-card .vip-pay{position:relative;display:grid;grid-template-columns:1fr;place-items:center;padding:0;text-align:center}
+.vip-card .trainer-effect{transform:translateY(1.5px)}
+.vip-card .vip-copy{padding-block:8px 7px;text-align:center}
+.vip-card .vip-copy strong,.vip-card .vip-rule{transform:translateY(1px)}
+.vip-card .vip-line{display:inline-flex;align-items:center;justify-content:center;gap:0;width:max-content;height:100%}
+.vip-card .vip-line img{margin-inline:-.12em -.06em}
+.vip-card .vip-pay.vip-boost{display:flex;justify-content:space-evenly;align-items:center}
+.vip-card .vip-pay.vip-boost span{line-height:1;padding-top:2px}
+.vip-card .vip-pay.vip-boost img{margin-top:-2px}
+.vip-card[data-art=side] .vip-inner{grid-template-rows:24px auto 1fr 54px}
+.vip-card[data-art=side] .vip-pay{grid-template-rows:1fr 1fr;padding:2px 0 3px}
+.vip-card[data-art=side] .vip-icon{width:1.68em;height:1.68em}
+.vip-card[data-art=side] .vip-pokemon{width:32%!important;height:48%!important;left:16%!important;bottom:22%}
+.vip-card[data-art=side] .vip-pokemon:last-child{left:35%!important;bottom:0}
+.vip-card .vip-rule{font-size:clamp(10px,7.85cqw,14px);letter-spacing:-.4px}
+.vip-card .vip-pay{font-size:clamp(11px,8.1cqw,15px)}
+.vip-card .vip-copy strong{font-size:clamp(12px,10.1cqw,18px)}
+.vip-card .prize{position:absolute;inset:0;z-index:1;pointer-events:none}
+.vip-card[data-art=side] .vip-line{display:flex;width:max-content;gap:4px}
+.vip-card[data-art=side] .vip-line .trainer-effect{width:6.8em}
+.vip-card[data-art=side] .vip-line .vip-icon{margin:0}
+.vip-card .coach[data-person]{right:auto;left:70%;height:140%;width:auto;bottom:auto;top:-9%;transform:translateX(-50%)}
+/* Portrait placement */
+.vip-card .coach[data-person="sabrina"]{height:146%;left:69%;top:0.53%}
+.vip-card .coach[data-person="tateandliza-gen6"]{height:113%;left:69%;top:3.17%}
+.vip-card .coach[data-person="leon"]{height:155%;left:66%;top:6.0%}
+.vip-card .coach[data-person="ballguy"]{height:164%;left:70%;top:3.95%}
+.vip-card .coach[data-person="petrel"]{height:179%;left:68%;top:1.53%}
+.vip-card .coach[data-person="ariana"]{height:167%;left:70%;top:3.91%}
+.vip-card .coach[data-person="giovanni"]{height:169%;left:68%;top:6.0%}
+.vip-card .coach[data-person="grimsley"]{height:167%;left:70%;top:3.91%}
+.vip-card .coach[data-person="leaf-gen3"]{height:182%;left:70%;top:-23.57%}
+.vip-card .coach[data-person="misty"]{height:161%;left:69%;top:-4.06%}
+.vip-card .coach[data-person="fisherman"]{height:174%;left:44%;top:-24.45%}
+.vip-card .coach[data-person="dawn"]{height:183%;left:68%;top:-26.02%}
+.vip-card .coach[data-person="volkner"]{height:153%;left:82%;top:4.09%}
+.vip-card .coach[data-person="flint"]{height:166%;left:69%;top:-0.22%}
+.vip-card .coach[data-person="brock"]{height:169%;left:67%;top:-23.57%}
+.vip-card .coach[data-person="jasmine"]{height:172%;left:72%;top:3.85%}
+.vip-card .coach[data-person="emmet"]{height:144%;left:72%;top:0.6%}
+.vip-card .coach[data-person="ingo"]{height:144%;left:71%;top:0.6%}
+.vip-card .coach[data-person="lillie"]{height:186%;left:68%;top:-24.23%}
+.vip-card .coach[data-person="gladion"]{height:194%;left:72%;top:-18.25%}
+.vip-card .coach[data-person="bea"]{height:157%;left:70%;top:0.11%}
+.vip-card .coach[data-person="allister"]{height:166%;left:72%;top:3.92%}
+.vip-card .coach[data-person="steven"]{height:179%;left:76%;top:3.76%}
+.vip-card .coach[data-person="cynthia"]{height:164%;left:68%;top:3.95%}
+.vip-card .coach[data-person="red"]{height:190%;left:71%;top:-13.0%}
+.vip-card .coach[data-person="blue"]{height:181%;left:70%;top:1.47%}
+.vip-card .vip-top{gap:4px;padding-inline:6px}
+.vip-card .vip-scene>.prize{position:absolute;inset:0;z-index:1;pointer-events:none}
+.vip-card .vip-line .vip-icon{flex:none}
+.vip-card .vip-copy strong{font-size:clamp(11px,9.7cqw,18px)}
+.vip-pair:has([data-art=side]) .vip-inner{grid-template-rows:24px auto 1fr 54px}
+.vip-mini .vip-card .vip-inner{grid-template-rows:22px 94px 1fr 32px}
+.vip-mini .vip-card .vip-copy{padding:2px 1px}
+.vip-mini .vip-card .vip-rule{font-size:10px}
+.vip-mini .vip-card .vip-pay{min-height:0;font-size:10px}
+.vip-mini .vip-card .vip-line .vip-icon{width:1.3em;height:1.3em}
+.inspect .vip-card .vip-inner{display:grid;grid-template-columns:35% minmax(0,1fr);grid-template-rows:22px auto 1fr auto}
+.inspect .vip-card .vip-top{display:flex;grid-area:1/1/2/2;font-size:11px}
+.inspect .vip-card .trainer-cap{width:19px;height:14px}
+.inspect .vip-card .vip-scene{grid-area:2/1/5/2;aspect-ratio:156/103;align-self:center;border:0}
+.inspect .vip-card .vip-copy{grid-area:1/2/4/3;gap:1px;padding:5px 2px}
+.inspect .vip-card .vip-inner{background:var(--ink)}
+.inspect .vip-card .vip-pay{grid-area:4/2/5/3;font-size:12px;padding:3px 0;min-height:26px}
+.inspect .vip-card .vip-copy strong{font-size:14px}
+.inspect .vip-card .vip-rule{font-size:12px;line-height:1.3}
+.inspect .vip-card[data-art=side] .vip-line{font-size:11px}
+@container (max-width:145px){.vip-card .vip-top{font-size:11px;padding-inline:4px;gap:3px}}
+
+#matchDialog:has(.hand-chips){max-height:calc(94dvh / var(--game-scale))}
+#dialogTitle .self-badge{display:inline-block;line-height:1.2;vertical-align:middle;margin-left:6px}
+#matchDialog:has(.hand-chips) #dialogTitle{font-size:18px;overflow-wrap:anywhere;text-wrap:balance}
+.hand-chips{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 0 12px;container-type:inline-size}
+.hand-chips .placed-chip{width:min(45px,calc((100% - (var(--count) - 1)*5px)/var(--count)));height:auto;aspect-ratio:1;--side:3px;--lip:2px;--inner:51%;font-size:clamp(14px,6cqw,21px);line-height:1}
+.hand-chips .bonus{padding-bottom:4px}
+.hand-chips .bonus:after{content:'+';position:absolute;display:block;inset:auto 0 13%;font-size:clamp(6px,2.3cqw,8px);text-align:center;color:#ffe79c;border:0}
+.hand-chips:empty{display:none}
+.hand-title{display:flex;align-items:center;gap:9px;margin:6px 0 9px;font-size:15px}
+.hand-title:after{content:"";height:1px;flex:1;background:#d6c69f}
+.hand-chips~.inspect{margin:0}

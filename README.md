@@ -21,7 +21,30 @@
 
 ## 로컬 실행
 
-저장소 루트에서 `python3 -m http.server 8080 --bind 127.0.0.1`을 실행한 뒤 [로컬 게임](http://localhost:8080/)을 엽니다. 별도 빌드 단계는 없습니다.
+Node.js 24와 npm을 사용합니다. 저장소 루트에서 다음 명령을 실행하고 Vite가 출력하는 주소를 엽니다.
+
+```sh
+npm ci
+npm run dev
+```
+
+- `npm test`로 경기 규칙, 동기화, 트랙 위치와 전적 호환성을 검사합니다.
+- `npm run check`는 TypeScript 모듈의 타입을 검사합니다. 화면과 경기 진행 코드는 JavaScript 모듈로 유지합니다.
+- `npm run build`로 타입 검사 후 정적 사이트를 `dist/`에 생성합니다. `npm run preview`로 빌드 결과를 확인합니다.
+
+## 구조
+
+- `index.html`에 기본 화면과 SVG 템플릿이 있습니다. `src/main.ts`에서 화면 크기와 채팅 입력을 준비하고 `src/start.js`에서 경기장을 시작합니다.
+- `src/game/`에서 주사위, 베팅 판정, 경기 진행을 관리합니다. `src/data/`에는 선수와 배당, 봇 성향과 트레이너 카드가 있습니다. 저장된 경기와 호환되도록 카드 순서를 유지합니다.
+- `src/stadium/`과 `src/dice/`에서 중계 카메라, 3D 배경과 주사위를 그립니다. 화면상 이동 거리는 베팅 판정에 쓰는 칸 수와 분리됩니다.
+- `src/network/`에서 PeerJS 연결, 방장 이전과 변경 사항 동기화를 담당합니다. `src/storage/`에는 전적, 설정, 재접속 기록이 있습니다.
+- `src/ui/`, `public/styles/`, `src/locales/`에서 화면, 테마, 번역을 관리합니다. 음원과 애니메이션은 `src/assets/`, 정적 이미지는 `public/images/`에 있습니다.
+
+## GitHub Pages
+
+공개 주소는 `/pokemon-dice-derby/`로 유지합니다. 이전 주소에서 저장한 전적과 방 식별자를 계속 사용하도록 저장 키에 기존 경로를 유지합니다.
+
+개발 소스는 `main`에서 관리합니다. GitHub Pages는 `gh-pages` 브랜치의 루트에서 게시합니다. 배포할 때는 `npm test`와 `npm run build`를 실행한 뒤 `dist/` 안의 파일을 `.nojekyll`과 함께 게시 브랜치 루트에 반영합니다. `main`에 푸시해도 공개 게임은 자동으로 변경되지 않습니다.
 
 ## Credits
 
@@ -36,4 +59,4 @@
 - [Pokémon Showdown 트레이너 스프라이트](https://play.pokemonshowdown.com/sprites/trainers/) 중 풍과 란, 단델, 볼가이, 채두, 어니언은 **Brumirage**가, 릴리에와 글라디오는 **Beliot419**가 제작했습니다.
 - [PMDCollab / SpriteCollab](https://github.com/PMDCollab/SpriteCollab/tree/master/portrait) 포켓몬 초상화 · CHUNSOFT, 0palite, baronessfaron, Deltex12, Emmuffin, JemDragons, JFain, LT, Top_Kec, G〜 · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 - [PMDCollab / SpriteCollab](https://github.com/PMDCollab/SpriteCollab/tree/master/sprite) 단상 포즈와 점프 동작 · CHUNSOFT, baronessfaron, bwappi, Grimlin, Emboarger, 199989579682414592. 정면과 대각선 프레임을 추려 단상에 맞게 점프 높이를 조정했습니다. [원본별 크레딧 및 이용 조건](https://github.com/PMDCollab/SpriteCollab) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
-- PeerJS와 물리 엔진의 라이선스 고지는 `index.html`에 포함되어 있습니다.
+- PeerJS와 물리 엔진의 라이선스 고지는 `src/vendor/`의 각 파일에 포함되어 있습니다.

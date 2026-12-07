@@ -1,0 +1,156 @@
+/* In wide layouts the two play areas share the same baseline above chat.
+   Keep the same editor, scroll container and chip buttons across rotations. */
+#marketPane{display:contents}
+.split .boards{
+  /* 85% of the left column, preserving the tray artwork's 390 × 126 viewBox. */
+  --tray-ratio:calc(390 / 126);
+  --tray-height:min(calc(42.5cqw / var(--tray-ratio)),max(62px,calc((100% - 48px)*.39)));
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr) var(--tray-height) auto auto;
+  padding-bottom:var(--keyboard-space,0px);
+  transition:none;
+}
+.split #track{grid-area:1/1;min-width:0;touch-action:manipulation}
+.split #diceTray{
+  grid-area:2/1;justify-self:center;height:100%;aspect-ratio:var(--tray-ratio);
+  cursor:default;touch-action:manipulation;
+}
+.split #swipeCue{display:none}
+.split .inHall #hallAction:not([hidden]){
+  width:auto;aspect-ratio:calc(var(--tray-ratio) * .41 / .34);
+}
+@container (max-height:90px){
+  .split #diceBox{grid-template-columns:1.1fr repeat(7,minmax(0,1fr)) 1.45fr;gap:1px}
+  .split .roll-slot{grid-template-rows:25% 30% 1fr}
+  .split .roll-slot b{font-size:min(10px,13cqh)}
+  .split .roll-slot:last-child b{font-size:min(9px,11.5cqh)}
+  .split .roll-slot b::after{height:1px}
+  .split .roll-count{min-width:12px;height:12px;font-size:9px}
+}
+.split #betBody{display:contents}
+.split #raceChat{grid-area:4/1/5/3}
+.split #lobby,.split #spotList{grid-area:1/2/4/3;min-width:0;min-height:0}
+.split #marketPane{border-inline:inherit}
+.split #chipCounts{grid-area:3/1;min-width:0}
+.split #spotList{border-inline:inherit;padding-left:0;visibility:visible;transition:none}
+/* When the keyboard leaves very little height, share the right side again. */
+.split .short-chat #marketPane{
+  grid-area:1/2/4/3;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);
+  min-height:0;background:inherit;overflow:hidden;
+}
+.split .short-chat #chipCounts{grid-area:1/1}
+.split .short-chat #spotList{grid-area:2/1;border-inline:0}
+.split #diceTray[aria-valuenow="2"]~#betBody #spotList{visibility:visible;pointer-events:auto;transition:none}
+.split .boards:has(#tokenPicker:not([hidden])) :is(#spotList,#chipCounts,#raceChat){filter:blur(1.5px)}
+.split #chatHistory{grid-area:1/1/3/2}
+.split .boards.switching{transition:none}
+@media(prefers-reduced-motion:no-preference){
+  html.split.typing-chat .boards{transition:padding-bottom .32s cubic-bezier(.32,.12,.26,1)}
+}
+/* Keep compact dialogs in portrait. In landscape, put related content side by side. */
+.rule-column{display:contents}
+.rule-column:first-child>p:last-child{margin-bottom:10px}
+@media (orientation:landscape) and (min-width:560px){
+  .split #matchDialog{
+    --room-height:calc(94dvh / var(--game-scale));
+    --pad:14px;--bottom:12px;max-height:var(--room-height);
+    max-width:calc((100vw - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right))) / var(--game-scale));
+  }
+  .split #matchDialog .dialog-heading{min-height:42px;margin-bottom:10px}
+  .split #matchDialog:has(.rules-guide,.score-board,.vip-owned){width:780px}
+  .split #matchDialog:has(.preferences){width:680px}
+  .split #dialogBody:has(.preferences){display:grid;grid-template-columns:4fr 5fr;column-gap:18px;align-content:center}
+  .split .preferences{margin:0;align-self:end}
+  .split .theme-grid{grid-area:1/2/3/3}
+  .split .preferences label{margin:0;min-height:54px}
+  .split .theme-grid{gap:9px}
+  .split .theme-grid legend{margin-bottom:6px}
+  .split .theme-art{height:clamp(48px,14dvh,76px)}
+  .split .theme-art img{height:100%;max-height:48px;min-height:0}
+  .split .theme-label{padding:5px 9px}
+
+  .split #matchDialog:has(.record-stats,.opponent-stats){width:520px}
+  .split #nicknameForm{margin-bottom:4px}
+  .split .record-stats{padding:10px 0}
+  .split .record-empty{padding:10px 5px}
+  .split .record-empty img{width:36px;margin-bottom:4px}
+
+  .split #dialogBody:has(.score-board){
+    display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,3fr);
+    column-gap:18px;grid-template-rows:1.25fr 1fr;
+  }
+  .split .podium{align-self:end;margin:0 0 4px}
+  .split .podium~.choice-tip{grid-area:2/1;text-align:center;text-wrap:balance}
+  .split .score-board{grid-area:1/2/3/3;align-self:center;margin:0}
+  .split .score-line{min-height:clamp(26px,calc((var(--room-height) - 95px) / 8),39px)}
+  .split .score-player{gap:4px}
+  .split .score-line strong{font-size:15px}
+
+  /* The deadline and instructions stay together beside the two full cards. */
+  .split #matchDialog:has(.vip-pair){
+    --card-width:clamp(136px,calc((var(--room-height) - 68px) * .59),205px);
+    width:calc(236px + 2 * var(--card-width));
+  }
+  .split #dialogBody:has(.vip-pair){
+    display:grid;grid-template-columns:minmax(142px,1fr) minmax(0,calc(2 * var(--card-width) + 10px));
+    grid-template-rows:1fr auto 1fr;column-gap:16px;
+  }
+  .split .vip-pair{grid-area:1/2/4/3;overflow:clip;overflow-clip-margin:8px}
+  .split .choice-clock:has(~.vip-pair){align-self:end;flex-direction:column;gap:4px;text-align:center;word-break:keep-all}
+  .split .choice-clock:has(~.vip-pair) b{margin:0;font-size:24px}
+  .split .choice-rail:has(~.vip-pair){margin:9px 0}
+  .split #matchDialog:has(.vip-pair) .choice-tip{margin:0;text-wrap:balance}
+  .split .vip-pair .vip-copy{gap:2px;padding-block:4px}
+  .split .vip-pair .vip-rule{line-height:1.28}
+
+  .split .vip-owned.inspect{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .split .vip-owned.inspect:has(>:only-child){grid-template-columns:1fr}
+  .split #matchDialog:has(.inspect>:only-child){width:410px}
+  .split #dialogBody:has(.inspect>:nth-child(3)){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  }
+  .split .inspect:has(>:nth-child(3)){display:contents}
+  .split .hand-title:has(+.inspect>:nth-child(3)){grid-area:1/1;align-self:start;justify-content:center;margin:12px 0 0}
+  .split .hand-title:has(+.inspect>:nth-child(3)):after{display:none}
+  .split .hand-chips:has(~.inspect>:nth-child(3)){grid-area:1/1;align-self:center;padding:28px 4px 0}
+  .split .hand-chips:empty+.hand-title{align-self:center;margin:0}
+  .split .inspect .vip-card .vip-top{gap:3px;padding-inline:4px}
+
+  .split .rules-guide{grid-template-rows:auto minmax(0,1fr);height:min(430px,calc(var(--room-height) - 64px))}
+  .split .rule-head,.split .rule-nav{grid-area:1/1}
+  .split .rule-nav{justify-self:end;margin-right:52px;border:0}
+  .split .rule-head{padding-right:2px}
+  .split #matchDialog:has(.rules-guide) .dialog-heading{margin-bottom:2px}
+  .split #matchDialog:has(.rules-guide){--bottom:8px}
+  .split .rule-head h3{font-size:17px}
+  .split .rule-pages{margin-top:0}
+  .split .rule-page:not([hidden]){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:18px;padding:8px 4px 4px 2px;
+  }
+  .split .rule-column{display:block;min-width:0}
+  .split .rule-page p{margin-bottom:7px;line-height:1.45}
+  .split .rule-shot{margin-bottom:9px}
+  .split .rule-nav button{height:36px}
+  .split .rule-chips{gap:6px}
+  .split .rule-example{margin:0 0 9px}
+  .split .rule-column:has(.rule-trainers){display:contents}
+  .split .rule-page:has(.rule-trainers){grid-template-rows:auto 1fr;row-gap:6px}
+  .split .rule-trainers{grid-area:1/1/3/2;margin:0;align-self:start}
+  .split .rule-page .vip-copy{padding-block:4px}
+  .split .rule-note,.split .rule-example{padding:6px 9px}
+  .split .rule-math{padding-top:5px}
+  .split .rule-bonuses,.split .rule-times{padding:6px 0;margin:5px 0 9px}
+  .split .rule-page .rule-column>:last-child{margin-bottom:0}
+  .split .rule-types{gap:8px}
+}
+
+@media (orientation:landscape) and (min-width:560px) and (max-height:360px){
+  .split #matchDialog:has(.inspect){--bottom:8px}
+  .split #matchDialog:has(.inspect) .dialog-heading{margin-bottom:6px}
+  .split .inspect .vip-card .vip-inner{grid-template-rows:20px auto 1fr auto}
+  .split .inspect .vip-card .vip-copy{padding:2px}
+  .split .inspect .vip-card .vip-pay{min-height:22px;padding:1px}
+  .split .inspect .vip-card .vip-line .vip-icon{width:1.4em;height:1.4em}
+  .split .inspect .vip-card .vip-rule{line-height:1.18}
+  .split .vip-owned.inspect,.split #dialogBody:has(.inspect>:nth-child(3)){gap:6px 10px}
+}

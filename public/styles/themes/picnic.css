@@ -1,0 +1,48 @@
+#hallAction span{
+  --start-ink:#ae441c;--idle-ink:#733d21;--ready-ink:#bd3056;--slant:-5deg;
+  font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;letter-spacing:.005em;
+}
+:root{--mint:#afe3cf;--ink:#2b5046;--paper:#fffcf0;--coral:#ee7359;--honey:#ffdb71;--check:linear-gradient(90deg,#fff4 50%,transparent 50%) 0 0/18px 18px,linear-gradient(#fff4 50%,transparent 50%) 0 0/18px 18px,#a9e0ca}
+body,main{background:#538c75;color:#fffdf3}
+#myRecords,.onair,#introCaption,#mapView{border:2px solid #fffde9;background:#367a68;color:white;box-shadow:0 2px 0 #78573566}
+#myRecords{border-radius:22px;gap:6px;padding-inline:11px 14px;color:#fffdef}
+#myRecords svg{color:#ffe287}#guestTip:not([hidden]){background:var(--paper);color:var(--ink)}#guestTip:before{border-right-color:var(--paper)}
+#introCaption{border-radius:18px}#introCaption .bib{padding-left:10px}
+.onair{border-radius:16px}.onair b{background:#e85549;padding-inline:9px}#raceRound{color:#fffef3}#liveFace{border-color:white}#liveDistance,.step-count{color:white;background:#387563;border-color:#fffdf1}
+.roll-slot b{border-radius:6px;font-family:"Arial Rounded MT Bold",system-ui;background:linear-gradient(#fffee6,#fff2c4);color:#624126;box-shadow:inset 0 0 0 1px #94572b,inset 0 2px #fff,0 1px #673415;text-shadow:none}
+.roll-slot b:after{height:3px;bottom:-1px;box-shadow:0 0 0 .65px #fff5ce}
+.roll-slot .nap{color:#8a584a;text-shadow:0 1px #fff}.roll-slot .sleeper{filter:drop-shadow(0 1px 1px #8e493745)}
+.wager,.inHall #betBody,.inHall #lobby{background:var(--check);color:var(--ink)}
+.inHall #lobby{padding:0 7px 7px}
+#hallSheet{padding:0 11px;background:var(--paper);border:1px solid #87bba6;border-radius:16px;box-shadow:0 2px 0 #65998466}
+#hallRoster h2{font-size:13px;font-weight:850;border-bottom:2px dashed #ccceb1;color:var(--ink);gap:5px}
+#hallRoster h2:last-of-type,#hallRoster #queueList{border-color:#d5d9be}
+#seats li+li,#queueList li+li{border-top:1px dashed #d5d9be}
+#queueList .mine,#seats li .bot-style,#queueCount{color:#407863}
+#seats li small{color:#727353}
+#seats .mine b:after,.self-badge{background:#3b856d;color:white}
+#seats .seat-lock .blank,.seat-chip.blank{border-color:#acc3a1}
+#seats .queue-arrow,#seats .fill-bot{color:#26654e}
+#seats .queue-arrow::before,#seats .fill-bot::before{background:#d6f0df}
+#seats .remove-bot{color:#b44934}#seats .remove-bot:before{background:#ffe2d2}
+.bot-label{background:#ffedb0;color:#745126}
+#raceChat,.inHall #raceChat{border:1.5px solid #87bba6;border-radius:23px;margin:7px 7px 6px;margin-inline:calc(7px + var(--chat-left)) calc(7px + var(--chat-right));padding:0 3px 0 4px;background:#fffef6;box-shadow:0 2px 0 #65998444;color:var(--ink)}
+#raceChat:focus-within{border-color:#3e8975}#raceChat #chatInput{color:var(--ink)}
+#raceChat #chatInput::placeholder,#raceChat #chatInput[contenteditable]:empty:before{color:#7a8975}
+#raceChat #chatHistoryButton{color:#417c64}#raceChat button[type=submit]{background:#378268;border-radius:18px;margin:0;color:white;width:34px;min-height:28px}
+#raceChat button[type=submit]:disabled{background:#e0f0df;color:#58816a}
+#chipCounts{background:var(--paper);border-bottom:1px dashed #becdaf;border-radius:14px 14px 0 0;margin:0 5px;padding:3px 4px;gap:2px}
+#spotList{background:var(--paper);margin:0 5px}
+.market-section{padding-inline:5px}
+.market-title{justify-content:flex-start;gap:5px;font-weight:850;color:#285c49}
+.market-title small{margin-left:auto;color:#656e53}
+.spot,.finish-bet{background:#fffefa;border-color:#d8cbaa;color:var(--ink);box-shadow:0 1px 0 #b2a06b40;border-radius:10px}
+.finish-bet .spot{background:transparent;box-shadow:none}.finish-empty{background:#f7f4df;border-color:#ced1ae}
+.props .duel-win{background:#ffe18d;color:#785018}
+.penalty{background:#c84e39;border-color:white}.penalty.free{background:#77826f}.token-seat.open:after{border-color:#6b8c7c}
+.rank-heading{background:var(--paper);color:var(--ink)}.rank-bet{border-bottom:1px dashed #d8dfc5}
+.rank-heading .show{background:#c9ecd6;color:#305c42}.rank-heading .place{background:#cde9fb;color:#215579}.rank-heading .win{background:#ffdd7d;color:#754316}
+.rank-bet .spot[data-limit="3"]{background:#f0fff6;border-color:#b9d9c8}.rank-bet .spot[data-limit="2"]{background:#f4fbff;border-color:#b2cfe1}.rank-bet .spot[data-limit="1"]{background:#fff8dc;border-color:#eaca81}
+.picnic-icon{display:block;width:17px;height:17px;flex:none;overflow:visible}
+#hallSheet{position:relative;isolation:isolate}
+.corner-garden{position:absolute;bottom:0;right:0;width:36%;pointer-events:none;z-index:-1;opacity:.85}
