@@ -1,6 +1,6 @@
 # Pokémon Dice Derby
 
-[게임 열기](https://chili-ddu.github.io/pokemon-dice-race/)
+[게임 열기](https://chili-ddu.github.io/pokemon-dice-derby/)
 
 친구들과 한 경기장에서 포켓몬 경주를 응원하는 비공식 팬 게임입니다. 휴대폰에서는 세로와 가로 모드를 모두 지원합니다. 칩과 포인트는 게임 안에서만 쓰이며 구매, 환전, 현금 보상 기능이 없습니다.
 

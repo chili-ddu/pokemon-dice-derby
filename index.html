@@ -2,16 +2,16 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual"><meta name="theme-color" content="#173b32">
 <title>Pokémon Dice Derby | 2~8인 무료 온라인 주사위 게임</title>
 <meta name="description" content="친구와 링크로 바로 즐기는 무료 포켓몬 팬 게임. 주사위로 달리는 포켓몬 9마리의 순위를 예측하고, 트레이너 카드를 골라 4경기 누적 점수로 겨뤄 보세요. 봇 대전과 실시간 관전도 가능해요.">
-<link rel="canonical" href="https://chili-ddu.github.io/pokemon-dice-race/">
+<link rel="canonical" href="https://chili-ddu.github.io/pokemon-dice-derby/">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="icon" href="./icon.png" sizes="180x180" type="image/png">
 <link rel="apple-touch-icon" href="./icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:url" content="https://chili-ddu.github.io/pokemon-dice-race/">
+<meta property="og:url" content="https://chili-ddu.github.io/pokemon-dice-derby/">
 <meta property="og:title" content="Pokémon Dice Derby | 2~8인 무료 온라인 주사위 게임">
 <meta property="og:description" content="피카츄와 꼬부기, 누가 먼저 들어올까? 친구들과 9마리의 순위를 예측하고 4경기 누적 점수로 겨뤄 보세요. 가입 없이 즐기는 비공식 팬 게임입니다.">
-<meta property="og:image" content="https://chili-ddu.github.io/pokemon-dice-race/share.png">
+<meta property="og:image" content="https://chili-ddu.github.io/pokemon-dice-derby/share.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pokémon Dice Derby | 2~8인 무료 온라인 주사위 게임">
 <meta name="twitter:description" content="친구들과 포켓몬 9마리의 순위를 예측해 보세요. 가입 없이 플레이하고 실시간으로 관전할 수 있는 비공식 팬 게임입니다.">
-<meta name="twitter:image" content="https://chili-ddu.github.io/pokemon-dice-race/share.png">
+<meta name="twitter:image" content="https://chili-ddu.github.io/pokemon-dice-derby/share.png">
 <meta name="twitter:image:alt" content="피카츄, 꼬부기, 파이리가 트랙을 달리는 Pokémon Dice Derby">
 <script type="application/ld+json">
 {
@@ -27,8 +27,8 @@
   "@type":"VideoGame",
   "name":"Pokémon Dice Derby",
   "alternateName":"포켓몬 다이스 더비",
-  "url":"https://chili-ddu.github.io/pokemon-dice-race/",
-  "image":"https://chili-ddu.github.io/pokemon-dice-race/share.png",
+  "url":"https://chili-ddu.github.io/pokemon-dice-derby/",
+  "image":"https://chili-ddu.github.io/pokemon-dice-derby/share.png",
   "description":"주사위에 따라 달리는 포켓몬 9마리의 순위를 예측하고 4경기 누적 점수로 겨루는 비공식 무료 팬 게임입니다.",
   "inLanguage":["ko","en"],
   "gamePlatform":"Web browser",
@@ -7165,7 +7165,9 @@ function chooseChair(player){
 // Each client keeps the latest confirmed checkpoint for ordered handover.
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
-const roomKey='stadium-200-v1:'+location.pathname,memKey=roomKey+':member';
+// Keep the original Pages identity for profiles, checkpoints and peers still on the old URL.
+const gamePath=location.pathname.replace(/^\/pokemon-dice-derby\//,'/pokemon-dice-race/');
+const roomKey='stadium-200-v1:'+gamePath,memKey=roomKey+':member';
 let identity,alias,peer=null,link=null,links=new Map(),rejoinTimer,watchdog,lastBeat=0,attempt=0,lossAt=0;
 let cacheTime=0,successionTimer=0;
 const grace=5000;
@@ -7613,7 +7615,7 @@ async function openStadium(){
     await setIdentity();restoreChatHistory();
     try{readBook()}catch{recordError=true}
     // A different deployment receives its own single address, with no room codes.
-    const namespace=location.origin+location.pathname.replace(/(?:index|pokemon-dice-race|pokemon-oval-live)\.html$/,'');
+    const namespace=location.origin+gamePath.replace(/(?:index|pokemon-dice-derby|pokemon-dice-race|pokemon-oval-live)\.html$/,'');
     alias='pokerun-v1-'+(await digest(namespace)).slice(0,30);
     const recent=readCheckpoint();
     // Decode during the peer handshake. Only showLobby() requests lobby playback.
@@ -7664,7 +7666,7 @@ function logRace(table){
 function recordsPrefix(){
   // Concurrent tabs may represent different online players on a single device.
   const profile=(identity??readStore('sessionStorage',memKey))?.bookId||'main';
-  return 'poke-race-results:v1:'+location.pathname+':online:'+profile+':';
+  return 'poke-race-results:v1:'+gamePath+':online:'+profile+':';
 }
 let lastRecordKey='',recordError=false;
 function saveResult(){
@@ -8059,7 +8061,7 @@ function openThemeDialog(){
   }
   body.append(grid);
   const credit=element('a',ui('제작 정보 및 이미지·음원 출처'));
-  credit.href='https://github.com/chili-ddu/pokemon-dice-race#credits';
+  credit.href='https://github.com/chili-ddu/pokemon-dice-derby#credits';
   credit.rel='noopener noreferrer';credit.target='_blank';
   credit.style.cssText='display:block;text-align:center;font-size:12px;color:inherit;margin-top:12px';
   body.append(credit);
