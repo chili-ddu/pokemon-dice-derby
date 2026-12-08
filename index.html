@@ -54,7 +54,7 @@
 <link rel="stylesheet" href="./styles/themes/league.css" data-themes="league" media="not all">
 <link rel="stylesheet" href="./styles/dialogs.css">
 <link rel="stylesheet" href="./styles/landscape.css">
-  <script type="module" crossorigin src="./assets/index-BPyw1fYf.js"></script>
+  <script type="module" crossorigin src="./assets/index-CkkYWF1r.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/editor-L_tccIJ1.js">
 </head>
 <body class="inHall booting">
@@ -267,6 +267,7 @@
   <div class="boot-copy">
     <strong lang="en"><b>Pokémon</b> Dice Derby</strong>
     <div id="bootStatus" role="status">경기장을 준비하고 있어.</div>
+    <button id="bootHome" type="button" hidden>홈으로</button>
     <button id="bootRetry" type="button" hidden>다시 시도</button>
   </div>
 </div>
@@ -325,7 +326,7 @@
   <section id="betBody" class="wager" aria-label="베팅판">
     <form id="raceChat" aria-label="경기 채팅">
       <button id="chatHistoryButton" type="button" aria-label="채팅 기록 펼치기" aria-expanded="false" aria-controls="chatHistory"><svg class="chat-fold" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg><svg class="chat-bubble" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 4zM7 9h10M7 13h6"/></svg></button>
-      <input id="chatInput" aria-label="채팅 메시지" placeholder="채팅 입력" maxlength="40" autocomplete="off" enterkeyhint="send">
+      <input id="chatInput" aria-label="채팅 메시지" placeholder="채팅 입력" maxlength="60" autocomplete="off" enterkeyhint="send">
       <button type="submit" aria-label="보내기" disabled><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l18 8-18 8 3-8zM6 12h15"/></svg></button>
     </form>
     <div id="marketPane">
@@ -365,10 +366,12 @@
   <div id="cardLanding" aria-hidden="true"></div>
   <div id="tokenChoices" role="group" aria-label="사용할 수 있는 칩" hidden></div>
 </div>
-<section id="lobby" aria-label="공용 경기장">
+<section id="lobby" aria-label="친구 대기실">
   <div id="hallSheet">
     <div id="hallRoster">
-      <h2 id="seatsHeading">플레이어</h2>
+      <h2 id="seatsHeading">플레이어<button type="button" id="copyInvite" aria-live="polite" disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>
+        <span>초대 링크 복사</span></button></h2>
       <h2 id="queueHeading">관전자 <span id="queueCount">0명</span></h2>
       <ol id="seats" aria-labelledby="seatsHeading"></ol>
       <ol id="queueList" aria-labelledby="queueHeading"></ol>
@@ -387,6 +390,8 @@
         <p lang="en" class="rule-goal">Play with <strong>2–8 players</strong>.</p>
         <img loading="lazy" lang="ko" class="rule-shot" draggable="false" alt="대기실 예시. 플레이어 지우의 파란 칩과 관전 이동 화살표, 관전자 난천의 방장 왕관과 관전자 이슬" src="./images/guide/8ad2d0603b54.webp">
         <img loading="lazy" lang="en" class="rule-shot" draggable="false" alt="Ash’s blue chip, the spectate arrow, host Cynthia and spectator Misty" src="./images/guide/93764bfb3c7a.webp">
+        <p lang="ko"><b>CREATE</b>로 방을 만들고 <b>초대 링크 복사</b>로 친구에게 링크를 보내 줘. 초대받은 친구는 링크를 열면 돼.</p>
+        <p lang="en">Tap <b>CREATE</b>, then <b>Copy link</b> and send the link to your friends. Open an invitation to join its room.</p>
         <p lang="ko">처음엔 관전자야. <b>＋</b>를 눌러 참가해. 시작 전에는 내 이름 옆 <b>→</b>를 눌러 관전으로 돌아갈 수 있어.</p>
         <p lang="en">You start as a spectator. Tap <b>＋</b> to join. Before the start, tap <b>→</b> by your name to spectate again.</p>
         <p lang="ko"><b>왕관</b>을 단 방장은 빈자리를 잠그거나 로봇을 눌러 BOT을 추가해. 관전 중에도 시작할 수 있어.</p>
