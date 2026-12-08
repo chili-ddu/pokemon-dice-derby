@@ -46,7 +46,7 @@ import { resultsDialog } from '../ui/scores.js'
 import { onlineDraft } from '../ui/trainers.js'
 
 function publishGame() {
-  if (!isLeader() || !session.room.playing || session.applying || session.room.handoff) return
+  if (!isLeader() || !session.room.playing || session.applying) return
   session.room.game = raceSnapshot()
   session.room.game.viewer = 0
   session.room.game.scroll = 0

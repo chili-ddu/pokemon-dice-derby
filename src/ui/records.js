@@ -3,8 +3,7 @@ import { locale, ui } from '../locales/language.js'
 import { sendAction } from '../network/actions.js'
 import { canReceive, handoffState, requestHost } from '../network/handoff.js'
 import { members, mySeat, myself, session } from '../network/session.js'
-import { post } from '../network/sync.js'
-import { randomId, transport } from '../network/transport.js'
+import { post, randomId } from '../network/transport.js'
 import { publicSummary, readBook, validSummary } from '../storage/book.js'
 import { detailLimit } from '../storage/limits.js'
 import { defaultNickname } from '../storage/profile.js'
@@ -30,30 +29,29 @@ function recordStats({ completed, wins, bets, hits, high }) {
   return stats
 }
 // Keep only the summary on the current connection, outside saved game snapshots.
-const peerSummaries = new WeakMap()
+const peerSummaries = new Map()
 function cacheSummary(id, stats) {
-  const c = transport.links.get(id)
-  if (!c || !validSummary(stats)) return
+  if (!validSummary(stats)) return
   const { completed, wins, bets, hits, high } = stats
-  peerSummaries.set(c, { completed, wins, bets, hits, high })
+  peerSummaries.set(id, { completed, wins, bets, hits, high })
 }
 function relayStats(from, d) {
   if (typeof d.nonce !== 'string' || d.nonce.length !== 32 || from === d.to) return
   const target = members().find((p) => p.id === d.to && !p.bot && p.online)
   if (!target) return
   if (d.kind === 'stats-request') {
-    const cached = peerSummaries.get(transport.links.get(target.id))
+    const cached = peerSummaries.get(target.id)
     if (cached) {
       const reply = { kind: 'stats-reply', nonce: d.nonce, from: target.id, stats: cached }
       if (from === session.me) receiveStats(reply)
-      else post(transport.links.get(from), reply)
+      else post(reply, from)
       return
     }
   } else cacheSummary(from, d.stats)
   const message = { kind: d.kind, nonce: d.nonce, from }
   if (d.kind === 'stats-reply') message.stats = validSummary(d.stats) ? d.stats : null
   if (target.id === session.me) receiveStats(message)
-  else post(transport.links.get(target.id), message)
+  else post(message, target.id)
 }
 function receiveStats(d) {
   if (d.kind === 'stats-request') {
@@ -77,7 +75,7 @@ function addPassButton(id) {
       undefined,
       () => {
         modal.close()
-        if (handoffState.hostRequest || session.room?.handoff || !canReceive(id)) return
+        if (handoffState.hostRequest || !canReceive(id)) return
         requestHost(id)
       },
       'pass-button',
@@ -127,7 +125,8 @@ function recordsDialog() {
         nick.value === defaultNickname ? ui('사용할 닉네임을 입력하고 변경을 눌러 줘.') : ''
     }
     nick.form.hidden = false
-    nick.form.querySelector('button').disabled = !session.connected || !myself()
+    nick.form.querySelector('button').disabled =
+      !document.body.classList.contains('atHome') && (!session.connected || !myself())
   }
   let book
   try {

@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dice-derby",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "SITE_ORIGIN": "https://chili-ddu.github.io" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "DerbyRoom" },
+      { "name": "DIRECTORY", "class_name": "DerbyDirectory" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DerbyRoom", "DerbyDirectory"] }],
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "JOIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 100, "period": 60 } },
+  ],
+}

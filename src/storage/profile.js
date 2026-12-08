@@ -1,14 +1,13 @@
-import { memKey, roomKey } from './keys.ts'
-import { putStore, readStore, removeStored } from './store.ts'
+import { memKey } from './keys.ts'
+import { putStore, readStore } from './store.ts'
 import { entrants } from '../data/entrants.js'
 import { session } from '../network/session.js'
-import { digest, grace, randomId, transport } from '../network/transport.js'
-import { resumeLifetime } from './limits.js'
+import { digest, randomId, transport } from '../network/transport.js'
 import { nick } from '../ui/elements.js'
 
 function remember() {
   putStore('sessionStorage', memKey, transport.identity)
-  if (transport.identity.primary) putStore('localStorage', memKey, transport.identity)
+  putStore('localStorage', memKey, transport.identity)
 }
 const defaultNickname = 'Guest'
 function initialNickname(info, id) {
@@ -22,47 +21,23 @@ function initialNickname(info, id) {
   return saved
 }
 async function setIdentity() {
-  let info = readStore('sessionStorage', memKey) || readStore('localStorage', memKey)
-  if (!info?.ticket) info = { ticket: randomId(), primary: true }
-  if (navigator.locks) {
-    const acquired = await new Promise((resolve) =>
-      navigator.locks
-        .request(roomKey + info.ticket, { ifAvailable: true }, (lock) => {
-          resolve(!!lock)
-          if (lock)
-            return new Promise((done) => window.addEventListener('pagehide', () => done(), { once: true }))
-        })
-        .catch(() => resolve(false)),
-    )
-    if (!acquired) info = { ticket: randomId(), primary: false, bookId: randomId() }
-  } else if (!readStore('sessionStorage', memKey)) info = { ticket: randomId(), primary: false }
-  session.me = await digest(info.ticket)
-  const name = initialNickname(info, session.me)
-  transport.identity = { ...info, name, customName: info.customName ?? name !== defaultNickname }
-  nick.value = transport.identity.name
-  remember()
-}
-// A lobby reservation lasts five seconds. An unfinished tournament can resume for 30 minutes.
-function recoveryWindow(state) {
-  return state?.playing && state.game ? resumeLifetime : grace
-}
-function readCheckpoint(now = Date.now()) {
-  const saved = readStore('sessionStorage', roomKey)
-  if (!saved) return null
-  if (
-    saved.id === session.me &&
-    saved.room &&
-    Number.isFinite(saved.at) &&
-    saved.at <= now &&
-    now - saved.at < recoveryWindow(saved.room)
-  )
-    return saved
-  removeStored('sessionStorage', roomKey)
-  return null
-}
-function checkpoint() {
-  if (!session.room || !session.me) return
-  putStore('sessionStorage', roomKey, { at: Date.now(), id: session.me, room: session.room })
+  // Serialize first use only. An already open tab must not force a new identity.
+  async function load() {
+    const saved = readStore('localStorage', memKey) ?? readStore('sessionStorage', memKey)
+    const info = saved?.ticket ? saved : { ticket: randomId() }
+    session.me = await digest(info.ticket)
+    const name = initialNickname(info, session.me)
+    transport.identity = {
+      ...info,
+      name,
+      primary: true,
+      customName: info.customName ?? name !== defaultNickname,
+    }
+    nick.value = name
+    remember()
+  }
+  if (!navigator.locks) return load()
+  await navigator.locks.request(memKey + ':load', load).catch(load)
 }
 
 function safeName(name) {
@@ -72,4 +47,4 @@ function safeName(name) {
     .slice(0, 10)
 }
 
-export { checkpoint, defaultNickname, readCheckpoint, remember, safeName, setIdentity }
+export { defaultNickname, remember, safeName, setIdentity }

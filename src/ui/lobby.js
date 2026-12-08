@@ -114,7 +114,7 @@ function hostCrown() {
 }
 // A host may run a tournament without taking a playing seat.
 function lobbyOwner() {
-  return session.room?.handoff?.from ?? session.room?.owner
+  return session.room?.owner
 }
 const guestTip = { guestTipDismissed: false }
 let heardRoster = null
@@ -145,7 +145,8 @@ function renderHall() {
   byId('guestTip').hidden =
     guestTip.guestTipDismissed || !session.connected || mine?.name !== defaultNickname
   if (!nick.form.hidden) {
-    nick.form.querySelector('button').disabled = !session.connected || !mine
+    nick.form.querySelector('button').disabled =
+      !document.body.classList.contains('atHome') && (!session.connected || !mine)
     if (mine && !nick.value && document.activeElement !== nick) nick.value = mine.name
   }
   byId('seats').replaceChildren(
@@ -161,12 +162,7 @@ function renderHall() {
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 11V8a5.5 5.5 0 0 1 11 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="3.5" y="10" width="17" height="12" rx="3" fill="currentColor"/><path d="M12 14v4" stroke="#fff5da" stroke-width="2.5" stroke-linecap="round"/></svg>'
         }
         const choosing =
-          row === 0 &&
-          session.connected &&
-          queueAt() >= 0 &&
-          !locked &&
-          !session.room.playing &&
-          !session.room.handoff
+          row === 0 && session.connected && queueAt() >= 0 && !locked && !session.room.playing
         if (choosing) {
           const joinButton = control(
             undefined,
@@ -266,23 +262,24 @@ function canLaunch() {
     isLeader() &&
     !session.room.playing &&
     !handoffState.hostRequest &&
-    !session.room.handoff &&
     session.room.seats.length >= 2 &&
     session.room.seats.every((p) => p.online && (p.id === session.room.owner || p.ready))
   )
 }
 function renderHallAction() {
+  byId('copyInvite').disabled = !session.connected
+  if (document.body.classList.contains('atHome')) {
+    play.hidden = false
+    play.disabled = document.body.classList.contains('creating')
+    play.firstElementChild.textContent = play.disabled ? '…' : 'CREATE'
+    byId('hallHelp').textContent = ui('친구를 초대할 방 만들기')
+    return
+  }
   const mine = myself(),
     host = !!session.room && lobbyOwner() === session.me
   const visible = host || mySeat() >= 0
   play.hidden = !visible
-  play.disabled =
-    !visible ||
-    !session.connected ||
-    !mine ||
-    session.room.playing ||
-    !!session.room.handoff ||
-    (host && !canLaunch())
+  play.disabled = !visible || !session.connected || !mine || session.room.playing || (host && !canLaunch())
   const wasReady = play.getAttribute('aria-pressed') === 'true'
   if (host || !visible) play.removeAttribute('aria-pressed')
   else play.setAttribute('aria-pressed', String(!!mine?.ready))
@@ -314,7 +311,7 @@ function renderHallAction() {
 }
 const nameNotice = byId('nameNotice')
 function canEditSeats() {
-  return isLeader() && !session.room.playing && !session.room.handoff && !handoffState.hostRequest
+  return isLeader() && !session.room.playing && !handoffState.hostRequest
 }
 function toggleChair(chair) {
   if (!canEditSeats() || session.room.seats.some((p) => p.chair === chair)) return
@@ -469,7 +466,6 @@ function canMovePlayer(p) {
   return (
     session.connected &&
     !session.room.playing &&
-    !session.room.handoff &&
     !handoffState.hostRequest &&
     p.online &&
     !p.bot &&
@@ -486,13 +482,7 @@ function queueArrow(p) {
   return button
 }
 function moveToQueue(actor, id) {
-  if (
-    session.room.playing ||
-    session.room.handoff ||
-    handoffState.hostRequest ||
-    (actor !== id && actor !== session.me)
-  )
-    return
+  if (session.room.playing || handoffState.hostRequest || (actor !== id && actor !== session.me)) return
   const i = session.room.seats.findIndex((v) => v.id === id)
   if (i < 0 || !canMovePlayer(session.room.seats[i])) return
   const [p] = session.room.seats.splice(i, 1)
@@ -504,7 +494,7 @@ function moveToQueue(actor, id) {
 // Resolve each explicit join against the latest seats, including simultaneous taps.
 function chooseChair(player) {
   const index = session.room.queue.indexOf(player)
-  if (index < 0 || !isLeader() || session.room.playing || session.room.handoff) return
+  if (index < 0 || !isLeader() || session.room.playing) return
   const chair = firstOpenChair()
   if (chair < 0) return
   session.room.queue.splice(index, 1)
@@ -519,13 +509,10 @@ function initLobby() {
   }
   nick.form.onsubmit = (e) => {
     e.preventDefault()
+    if (!transport.identity) return
     if (
-      !session.connected ||
-      !transport.identity ||
-      !session.room ||
-      session.room.playing ||
-      session.room.handoff ||
-      !myself()
+      !document.body.classList.contains('atHome') &&
+      (!session.connected || !myself() || session.room.playing)
     )
       return
     const name = safeName(nick.value)
@@ -556,7 +543,7 @@ function initLobby() {
       return
     armBell()
     const host = isLeader()
-    if (host ? !canLaunch() : mySeat() < 0 || session.room.handoff) return
+    if (host ? !canLaunch() : mySeat() < 0) return
     if (!host && myself().ready) {
       sendAction({ kind: 'ready', ready: false })
       return

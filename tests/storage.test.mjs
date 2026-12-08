@@ -60,3 +60,15 @@ test('a failed write leaves the old record intact', () => {
   data.set('bad', '{')
   assert.equal(readStore('localStorage', 'bad'), null)
 })
+
+test('rooms use different chat keys while the profile stays the same', async () => {
+  const keys = await import('../src/storage/keys.ts')
+  const member = keys.memKey
+  keys.setRoomScope('room-a')
+  const first = keys.roomStorageKey
+  const prefix = recordsPrefix()
+  keys.setRoomScope('room-b')
+  assert.notEqual(keys.roomStorageKey, first)
+  assert.equal(keys.memKey, member)
+  assert.equal(recordsPrefix(), prefix)
+})

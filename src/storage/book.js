@@ -92,8 +92,10 @@ function validSummary(s) {
 }
 
 function recordsPrefix() {
-  // Concurrent tabs may represent different online players on a single device.
-  const profile = (transport.identity ?? readStore('sessionStorage', memKey))?.bookId || 'main'
+  // Keep the original history namespace when opening another tab.
+  const profile =
+    (transport.identity ?? readStore('localStorage', memKey) ?? readStore('sessionStorage', memKey))
+      ?.bookId || 'main'
   return 'poke-race-results:v1:' + gamePath + ':online:' + profile + ':'
 }
 

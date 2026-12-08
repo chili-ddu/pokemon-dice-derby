@@ -8,8 +8,7 @@ import { gameState } from '../game/state.js'
 import { locale, ui } from '../locales/language.js'
 import { handleAction } from '../network/actions.js'
 import { isLeader, mySeat, session } from '../network/session.js'
-import { post } from '../network/sync.js'
-import { transport } from '../network/transport.js'
+import { post } from '../network/transport.js'
 import { formAt, lanes } from '../stadium/runners.js'
 import { energyMark } from './board.js'
 import { info, openDialog } from './dialog.js'
@@ -277,10 +276,10 @@ function choiceDialog(id) {
             if (ownsClock()) finalizeVip()
             return
           }
-          if (!session.connected || session.room.handoff || mySeat() !== id) return
+          if (!session.connected || mySeat() !== id) return
           const action = { kind: 'vip', card: c, game: session.room.gameId, round }
           if (isLeader()) handleAction(session.me, action)
-          else if (!post(transport.link, action)) return
+          else if (!post(action)) return
           if (
             gameState.match !== table ||
             round !== gameState.match.round ||

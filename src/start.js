@@ -1,6 +1,6 @@
 import { initSound } from './audio/sound.js'
 import { initSnapshot } from './game/snapshot.js'
-import { openStadium } from './network/peer.js'
+import { openStadium } from './network/relay.js'
 import { initCamera } from './stadium/camera.js'
 import { initIntro } from './stadium/intro.js'
 import { initPark } from './stadium/park.js'

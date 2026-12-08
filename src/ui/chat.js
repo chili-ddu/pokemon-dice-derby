@@ -1,12 +1,11 @@
-import { roomKey } from '../storage/keys.ts'
+import { roomStorageKey } from '../storage/keys.ts'
 import { putStore, readStore, removeStored } from '../storage/store.ts'
 import { playEffect } from '../audio/sound.js'
 import { diceTray } from '../dice/tray.js'
 import { ui } from '../locales/language.js'
 import { handleAction } from '../network/actions.js'
 import { isLeader, members, session } from '../network/session.js'
-import { multicast, post } from '../network/sync.js'
-import { transport } from '../network/transport.js'
+import { post } from '../network/transport.js'
 import { caption } from '../stadium/intro.js'
 import { element } from './dom.js'
 import { android, chatLimitChars, touchApple } from './editor.js'
@@ -66,14 +65,14 @@ function pruneChat(now = Date.now()) {
   return true
 }
 function persistChat() {
-  if (!session.me) return
+  if (!session.me || !roomStorageKey) return
   pruneChat()
-  const key = roomKey + ':chat:' + session.me
+  const key = roomStorageKey + ':chat:' + session.me
   if (chatHistory.length) putStore('sessionStorage', key, chatHistory)
   else removeStored('sessionStorage', key)
 }
 function restoreChatHistory() {
-  const saved = readStore('sessionStorage', roomKey + ':chat:' + session.me)
+  const saved = readStore('sessionStorage', roomStorageKey + ':chat:' + session.me)
   const now = Date.now()
   if (Array.isArray(saved))
     chatHistory = saved
@@ -212,7 +211,7 @@ function relayChat(sender, d) {
   const message = { kind: 'chat', game: session.room.gameId, sender: sender.id, text }
   if (Number.isSafeInteger(d.seq)) message.seq = d.seq
   showChat(message)
-  multicast(message)
+  post(message)
 }
 function chatValue() {
   return chatInput.isContentEditable ? chatInput.textContent : chatInput.value
@@ -381,7 +380,7 @@ function initChat() {
     const text = chatText(chatValue())
     if (!text || !session.room || performance.now() < chatReadyAt) return
     const d = { kind: 'chat', game: session.room.gameId, text, seq: ++chatSequence }
-    if (!session.connected || session.room.handoff || (!isLeader() && !post(transport.link, d))) {
+    if (!session.connected || (!isLeader() && !post(d))) {
       return
     }
     if (isLeader()) handleAction(session.me, d)

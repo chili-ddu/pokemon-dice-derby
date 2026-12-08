@@ -25,7 +25,7 @@ function clearIntermission() {
   intermission.phaseTimer = intermission.draftTicker = 0
 }
 function ownsClock() {
-  return isLeader() && !session.room.handoff
+  return isLeader()
 }
 function schedulePhase() {
   clearTimeout(intermission.phaseTimer)
