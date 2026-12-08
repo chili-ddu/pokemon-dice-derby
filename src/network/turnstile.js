@@ -1,6 +1,5 @@
 // Load Cloudflare only after CREATE. Invite links and reconnects never need a challenge.
-export function creationChallenge() {
-  const sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY
+export function creationChallenge(sitekey = import.meta.env.VITE_TURNSTILE_SITE_KEY) {
   if (!sitekey) return Promise.reject(Error('Missing Turnstile site key'))
   return new Promise((resolve, reject) => {
     const script = document.createElement('script')
@@ -31,23 +30,21 @@ export function creationChallenge() {
     script.onload = () => {
       if (done) return
       try {
-        window.turnstile.ready(() => {
-          if (done) return
-          try {
-            widget = window.turnstile.render(target, {
-              sitekey,
-              action: 'create_room',
-              size: 'compact',
-              callback: finish,
-              'error-callback': () => finish(),
-              'expired-callback': () => finish(),
-              'timeout-callback': () => finish(),
-            })
-          } catch {
+        // The dynamically inserted script is already loaded. ready() rejects async scripts.
+        widget = window.turnstile.render(target, {
+          sitekey,
+          action: 'create_room',
+          size: 'compact',
+          callback: finish,
+          'error-callback': (code) => {
+            console.warn('Turnstile verification failed', code)
             finish()
-          }
+          },
+          'expired-callback': () => finish(),
+          'timeout-callback': () => finish(),
         })
-      } catch {
+      } catch (error) {
+        console.warn('Turnstile initialization failed', error?.code)
         finish()
       }
     }
