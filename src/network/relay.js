@@ -1,3 +1,4 @@
+import { reportGameplay } from '../analytics/gameplay.js'
 import { gamePath, setRoomScope } from '../storage/keys.ts'
 import { armBell } from '../audio/sound.js'
 import { entrants } from '../data/entrants.js'
@@ -175,8 +176,10 @@ function follow(d) {
     dismissPicker()
     modal.close()
   }
-  if (session.room.playing) mirrorGame()
-  else showLobby()
+  if (session.room.playing) {
+    mirrorGame()
+    reportGameplay(session.room, mySeat())
+  } else showLobby()
 }
 async function receive(socket, d) {
   lastBeat = Date.now()

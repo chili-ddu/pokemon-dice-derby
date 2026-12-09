@@ -1,4 +1,5 @@
 import { entrants } from '../data/entrants.js'
+import { raceState } from '../game/raceState.js'
 import { finalizeVip } from '../game/rounds.js'
 import { gameState } from '../game/state.js'
 import { commitHost } from './handoff.js'
@@ -59,7 +60,7 @@ function handleAction(id, d) {
   if (i < 0 || d.round !== gameState.match.round || d.game !== session.room.gameId) return
   if (d.kind === 'bet' && Number.isInteger(d.token) && typeof d.spot === 'string') {
     const target = betTarget(i, d.token, gameState.match.slots.get(d.spot))
-    if (!target || !gameState.match.place(i, d.token, target.id)) return
+    if (!target || !gameState.match.place(i, d.token, target.id, raceState.rolls)) return
     paintBets()
     publishGame()
   }

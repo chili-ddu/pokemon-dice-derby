@@ -1,5 +1,6 @@
 import { timing } from '../game/rules.ts'
 import { portraits } from '../assets/sprites.js'
+import { reportGameplay } from '../analytics/gameplay.js'
 import {
   cue,
   cueRaceAudio,
@@ -53,6 +54,7 @@ function publishGame() {
   session.room.game.trayStep = 1
   session.room.game.wide = false
   broadcast()
+  reportGameplay(session.room, mySeat())
 }
 function syncRunningMusic(s) {
   // Live clients follow their own camera. A later snapshot must never rewind the music.

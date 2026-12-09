@@ -83,6 +83,7 @@ class BettingMatch {
     this.rollStats = entrants.map(() => ({ hits: 0, bonuses: 0 }))
     this.round++
     this.phase = 'ready'
+    this.bettingOpenedAt = null
     this.closed = false
     this.exotics.push(this.exoticDeck.pop())
     this.spots = buildSpots(this.propDeck.splice(0, 5), this.exotics)
@@ -110,8 +111,11 @@ class BettingMatch {
   canStart() {
     return this.phase === 'ready'
   }
-  start() {
-    if (this.canStart()) this.phase = 'running'
+  start(now = Date.now()) {
+    if (this.canStart()) {
+      this.phase = 'running'
+      this.bettingOpenedAt = now
+    }
     return this.phase === 'running'
   }
   position(steps, sum, bonus = false) {
@@ -164,7 +168,7 @@ class BettingMatch {
       this.effects(p, 'pig').some((id) => vipCatalog[id].value === t.value && !p.usedPig.includes(id))
     )
   }
-  place(player, token, id) {
+  place(player, token, id, rolls, now = Date.now()) {
     const spot = this.slots.get(id)
     if (!this.canPlace(player, token, spot)) return false
     const p = this.players[player]
@@ -175,7 +179,16 @@ class BettingMatch {
         ),
       )
     }
-    this.bets.push({ player, token, spot: id })
+    const bet = { player, token, spot: id }
+    if (!p.bot && Number.isInteger(rolls)) {
+      bet.timing = {
+        elapsedMs: this.bettingOpenedAt == null ? null : Math.max(0, now - this.bettingOpenedAt),
+        rolls,
+        thirdRacerStep: this.steps.slice().sort((a, b) => b - a)[2],
+        afterCutoff: this.closed,
+      }
+    }
+    this.bets.push(bet)
     return true
   }
   betPoints(p, s, t) {
@@ -195,6 +208,8 @@ class BettingMatch {
     this.closed = true
     const result = outcome(this.steps)
     this.result = result
+    const betAnalytics =
+      this.bettingOpenedAt == null ? null : this.players.map((p) => (p.bot ? null : []))
     this.scores = this.players.map((p) => {
       let wins = 0,
         losses = 0,
@@ -204,11 +219,19 @@ class BettingMatch {
         const s = this.slots.get(b.spot),
           t = p.tokens[b.token],
           won = isWin(s, result)
-        const { gain, loss } = this.betPoints(p, s, t)
+        const { mult, gain, loss } = this.betPoints(p, s, t)
         const amount = won ? gain : -loss
         if (won) wins += amount
         else losses -= amount
         lines.push({ title: s.title, value: t.value, won, amount })
+        betAnalytics?.[p.id]?.push({
+          category: s.tab,
+          chips: t.value,
+          multiplier: mult,
+          loss,
+          won,
+          timing: b.timing,
+        })
       }
       for (const id of this.effects(p, 'side')) {
         for (const lane of vipCatalog[id].pair) {
@@ -227,7 +250,7 @@ class BettingMatch {
         total: p.money,
       }
     })
-    logRace(this)
+    logRace(this, betAnalytics)
   }
   deal() {
     if (this.phase !== 'settled' || this.round === 4) return false
@@ -267,7 +290,7 @@ function sideReward(lane) {
 }
 // Full records stay local. A chip click requests just the online totals,
 // separate from the room snapshots and the game timer.
-function logRace(table) {
+function logRace(table, betAnalytics) {
   table.roundLog ??= []
   const [_, art, name] = entrants[table.result.winner][2].findLast(
     ([n]) => n <= table.winsByLane[table.result.winner],
@@ -281,6 +304,7 @@ function logRace(table) {
       bets: s.lines.length,
       hits: s.lines.filter((line) => line.won).length,
     })),
+    ...(betAnalytics && { betAnalytics }),
   }
 }
 
