@@ -126,20 +126,17 @@ html.typing-chat.pinned-chat main{position:fixed;inset:0 0 auto}
   .chat-history:not([hidden]){animation:expand-chat .24s cubic-bezier(.22,.75,.26,1)}
   @keyframes expand-chat{from{transform:translateY(14px);opacity:0;clip-path:inset(100% 0 0 round 15px)}to{transform:translateY(0);opacity:1;clip-path:inset(0 round 15px)}}
 }
-/* Stack messages upward from the top edge of the dice tray. */
-.inHall #track:has(.chat-line) #introCaption{bottom:calc(var(--feed-height,0px) + 10px)}
-.inHall #track.chat-tight #introCaption{opacity:0}
-#chatFeed{position:absolute;z-index:1010;bottom:5px;left:8px;right:8px;max-height:calc(100% - 68px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;overflow:clip;pointer-events:none;text-align:left}
+/* End at the grid line above the composer, including while the tray moves. */
+#chatFeed{
+  position:absolute;grid-area:1/1/3/2;z-index:1050;bottom:5px;left:8px;right:8px;max-height:calc(100% - 10px);
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;
+  overflow:clip;pointer-events:none;text-align:left;
+}
 .chat-line{display:block;flex:none;max-width:100%;padding:2px 3px;color:white;font:750 13px/1.35 system-ui,sans-serif;overflow-wrap:anywhere;text-shadow:-1px -1px #15251f,0 -1px #15251f,1px -1px #15251f,-1px 0 #15251f,1px 0 #15251f,-1px 1px #15251f,0 1px #15251f,1px 1px #15251f,0 2px 3px #071811cc}
 .chat-line b{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:#ffdb86;font-weight:800;font-size:12px}
 .chat-line .seat-chip{width:13px;--side:1px;--lip:1px;margin-bottom:1px}
 .chat-line bdi{min-width:0;white-space:pre-wrap}
 .chat-line.unconfirmed::after{content:"전송 미확인";color:#ffdc89;margin-left:5px;font-size:11px}
-.inHall #chatFeed{max-height:calc(100% - 53px)}
-body:not(.inHall) .arena:not(.low) #liveProfile:not([hidden])~#chatFeed{max-height:calc(100% - 106px)}
-body:not(.inHall) .arena.low #chatFeed{max-height:calc(100% - 40px);right:106px}
-body:not(.inHall) .arena.low #liveProfile:not([hidden])~#chatFeed{left:74px}
-.arena.low .chat-line{font-size:12px;line-height:16px}
 @media(prefers-reduced-motion:no-preference){
   .chat-line{animation:chat-arrive .18s ease-out,chat-leave .5s ease-in calc(var(--chat-duration) - .5s) forwards}
   @keyframes chat-arrive{from{opacity:0;transform:translateY(5px)}}

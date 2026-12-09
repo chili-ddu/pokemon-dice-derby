@@ -1,6 +1,5 @@
-import { timing } from '../game/rules.ts'
+import { timing, pastBetLine, TURN_MS, RESULT_MS, FINAL_MS } from '../game/rules.ts'
 import { portraits } from '../assets/sprites.js'
-import { reportGameplay } from '../analytics/gameplay.js'
 import {
   cue,
   cueRaceAudio,
@@ -13,19 +12,19 @@ import {
   syncOpeningSound,
 } from '../audio/sound.js'
 import { laneColors, teams } from '../data/entrants.js'
-import { drawDice, shakeTray } from '../dice/tray.js'
-import { setAuto } from '../game/race.js'
+import { drawDice, shakeTray, trayRest } from '../dice/tray.js'
+import { DicePhysics } from '../vendor/dice-physics.js'
+import { orient } from '../dice/outcome.js'
 import { raceClock, raceState } from '../game/raceState.js'
-import { raceSnapshot, restoreGame, resumeGame, tailFrames } from '../game/snapshot.js'
+import { restoreGame } from '../game/snapshot.js'
 import { gameState } from '../game/state.js'
-import { ui } from '../locales/language.js'
-import { connection, isLeader, mySeat, session } from './session.js'
-import { broadcast } from './sync.js'
-import { currentView, trackLeaders, winnerShotMs } from '../stadium/camera.js'
+import { locale, ui } from '../locales/language.js'
+import { connection, mySeat, session } from './session.js'
+import { currentView } from '../stadium/camera.js'
 import { introState, leaveIntro, quietWindow, settleGrid, waitOnGrid } from '../stadium/intro.js'
-import { finishMotion, startRunning, stopRunning, syncThrow } from '../stadium/movement.js'
+import { finishMotion, moveRunner, startRunning, stopRunning, syncThrow } from '../stadium/movement.js'
 import { progress } from '../stadium/progress.ts'
-import { aimFront, drawPositions } from '../stadium/renderer.js'
+import { aimFront } from '../stadium/renderer.js'
 import {
   formAt,
   highlightRoll,
@@ -38,196 +37,147 @@ import { cameraState, motion } from '../stadium/state.js'
 import { reduce } from '../stadium/track.js'
 import { saveResult } from '../storage/records.js'
 import { cheerFor, paintBets, refreshRanks } from '../ui/board.js'
-import { modal } from '../ui/elements.js'
-import { enterRaceLayout, trayState } from '../ui/layout.js'
+import { enterRaceLayout, setTrayStep } from '../ui/layout.js'
+import { statusText, detail } from '../ui/elements.js'
 import { revealGame } from '../ui/loading.js'
 import { haltView } from '../ui/lobby.js'
 import { dismissPicker } from '../ui/picker.js'
 import { resultsDialog } from '../ui/scores.js'
 import { onlineDraft } from '../ui/trainers.js'
 
-function publishGame() {
-  if (!isLeader() || !session.room.playing || session.applying) return
-  session.room.game = raceSnapshot()
-  session.room.game.viewer = 0
-  session.room.game.scroll = 0
-  session.room.game.trayStep = 1
-  session.room.game.wide = false
-  broadcast()
-  reportGameplay(session.room, mySeat())
+function showRunner(i) {
+  const [, id, name] = formAt(lanes[i])
+  liveFace.src = portraits[id].Happy
+  liveFace.alt = ui(name)
+  const [a, b] = session.room.game.dice
+  statusText.textContent = ui(name) + (gameState.match.result ? (locale.english ? ' wins!' : ' 우승!') : '')
+  detail.textContent = a + ' + ' + b + ' = ' + (a + b)
+  liveProfile.hidden = false
+  liveProfile.style.setProperty('--team', teams[laneColors[i]].ink)
+  refreshRanks()
 }
-function syncRunningMusic(s) {
-  // Live clients follow their own camera. A later snapshot must never rewind the music.
-  if (cue?.name === 'race' || cue?.name === 'finish') return
-  if (
-    s.finishMusicMs > 0 ||
-    (cameraState.camera && progress.sprintTurn !== null && finishInFrame(currentView()))
-  ) {
-    cueRaceAudio('finish', s.finishMusicMs || 0)
-  } else cueRaceAudio('race', s.raceMusicMs ?? s.runMs)
-}
-function adoptGame(s, leader) {
+function adoptGame(s, now) {
   const following = connection.shownGame === session.room.gameId && gameState.match.round !== s.table.round
-  const entering =
-    (document.body.classList.contains('inHall') || following) &&
-    s.preparing &&
-    s.delay > timing.opening - 1500
+  const entering = document.body.classList.contains('inHall') || following
   const introTime = following ? 0 : performance.now() - introState.introEpoch
   session.applying = true
-  haltView()
-  enterRaceLayout()
-  const state = {
-    ...s,
-    viewer: Math.max(0, mySeat()),
-    trayStep: following ? 1 : trayState.trayStep,
-    wide: false,
-    scroll: 0,
-  }
-  restoreGame(state)
-  paintBets()
-  connection.shownGame = session.room.gameId
-  session.lastPhase = gameState.match.phase
-  connection.turnSeen = raceState.rolls
-  connection.castSeen = -1
-  if (raceState.finished) {
-    resultsDialog()
-  } else if (gameState.match.phase === 'running') {
-    if (leader) {
-      resumeGame()
-    } else if (s.throwing) {
-      mirrorCast(s)
-    } else if (raceClock.preparing) {
-      raceClock.pausedDelay = s.delay
-      raceClock.deadline = performance.now() + s.delay
-      if (entering) {
-        introState.introEpoch = performance.now() - introTime
-        leaveIntro()
-      } else {
-        if (s.delay <= quietWindow) settleGrid()
-        waitOnGrid(performance.now())
+  try {
+    haltView()
+    enterRaceLayout()
+    if (following) setTrayStep(1)
+    restoreGame(s, Math.max(0, mySeat()), now)
+    connection.shownGame = session.room.gameId
+    session.lastPhase = s.table.phase
+    connection.turnSeen = s.rolls
+    if (s.previous >= 0) showRunner(s.previous)
+    if (raceState.finished) {
+      resultsDialog()
+    } else if (!s.rolls) {
+      const left = Math.max(0, s.firstAt - now)
+      raceClock.deadline = performance.now() + left
+      introState.introEpoch = performance.now() - introTime
+      if (entering && left > timing.opening - 1500) leaveIntro()
+      else waitOnGrid(performance.now())
+      syncOpeningSound(left)
+      const quiet = () => {
+        if (!raceClock.preparing) return
+        syncOpeningSound(quietWindow)
+        settleGrid()
       }
-    } else startRunning()
-  } else if (leader && gameState.match.canStart()) setAuto(true)
-  if (gameState.match.phase === 'running') {
-    if (raceClock.preparing) syncOpeningSound(s.delay)
-    else syncRunningMusic(s)
+      if (left <= quietWindow) quiet()
+      else raceClock.quietTimer = setTimeout(quiet, left - quietWindow)
+    } else {
+      aimFront(s.previous)
+      startRunning()
+      cueRaceAudio(
+        cameraState.camera && progress.sprintTurn !== null && finishInFrame(currentView())
+          ? 'finish'
+          : 'race',
+        motion.runMs,
+      )
+    }
+  } finally {
+    session.applying = false
   }
-  session.applying = false
   revealGame()
 }
-function mirrorCast(s, live = false) {
-  if (connection.castSeen === s.rolls) return
+function cast(s) {
+  clearTimeout(raceClock.revealTimer)
   if (raceClock.preparing) startBell()
-  const t = s.throwing,
-    ms = reduce.matches ? 0 : Math.max(0, t.duration - t.elapsed)
-  if (live) diceSound(ms)
-  connection.castSeen = s.rolls
   raceClock.preparing = false
-  raceClock.rollStarted = performance.now() - t.elapsed || -1
-  motion.cruiseMs = s.cruiseMs
+  raceClock.rollStarted = performance.now()
+  if (cue?.name !== 'race' && cue?.name !== 'finish') cueRaceAudio('race')
   startRunning()
-  syncThrow(ms)
   highlightRoll()
+  statusText.textContent = locale.english ? 'Rolling…' : '주사위 굴리는 중…'
+  detail.textContent = ''
+  const ms = reduce.matches ? 0 : s.castMs
+  const throwResult = ms ? DicePhysics.simulate(trayRest) : null
+  const paths = throwResult?.paths ?? trayRest.map((p) => [p])
+  syncThrow(ms)
+  diceSound(ms)
   drawDice(
-    t.paths.map((p) => tailFrames(p, t.elapsed / (t.duration || 1))),
+    paths.map((path, i) => orient(path, s.dice[i])),
     ms,
   )
-  if (ms && t.elapsed < t.shakeMs)
-    shakeTray({ motion: tailFrames(t.motion, t.elapsed / t.shakeMs), shakeMs: t.shakeMs - t.elapsed })
+  if (ms)
+    shakeTray({ motion: throwResult.motion, shakeMs: (throwResult.shakeMs * ms) / throwResult.duration })
+  raceClock.revealTimer = setTimeout(() => revealRoll(s), ms)
 }
-function mirrorGame() {
+function revealRoll(s) {
+  const m = s.table
+  if (motion.chase) finishMotion(motion.chase.lane)
+  Object.assign(raceState, { rolls: s.rolls, previous: s.previous, streak: s.streak })
+  if (s.streak % 2 === 0) playEffect('star', 0.58)
+  renderRollCounts()
+  for (const lane of lanes) {
+    lane.steps = m.steps[lane.index]
+    lane.token.classList.toggle('active', lane.index === s.previous)
+  }
+  highlightRoll(s.previous)
+  cheerFor(s.previous)
+  showRunner(s.previous)
+  motion.cruiseMs = s.cruiseMs
+  const expected = Math.min(1080, (pastBetLine(m.steps) >= 2 ? timing.closed : s.cruiseMs) - TURN_MS - 150)
+  const lane = lanes[s.previous]
+  const duration = moveRunner(lane, expected)
+  if (m.phase === 'settled') {
+    raceState.finished = true
+    dismissPicker()
+    motion.finishTimer = setTimeout(() => {
+      finishMotion(lane)
+      const resultAt = gameState.match.stageUntil - (m.round === 4 ? FINAL_MS : RESULT_MS)
+      motion.finishTimer = setTimeout(resultsDialog, Math.max(0, resultAt - Date.now()))
+    }, duration)
+  }
+}
+export function mirrorGame(now) {
   const s = session.room.game,
-    m = s.table,
-    seat = Math.max(0, mySeat())
+    m = s.table
   if (
     connection.shownGame !== session.room.gameId ||
     gameState.match.round !== m.round ||
-    m.players.length !== gameState.match.players.length ||
-    s.rolls > connection.turnSeen + 1
+    s.rolls > connection.turnSeen + 1 ||
+    s.rolls < connection.turnSeen ||
+    (s.rolls > connection.turnSeen &&
+      (raceState.rolls !== connection.turnSeen || now - s.rolledAt > s.castMs))
   ) {
-    adoptGame(s, false)
+    adoptGame(s, now)
     return
   }
   const phaseBefore = session.lastPhase,
     wasClosed = gameState.match.closed
   Object.assign(gameState.match, m)
-  gameState.viewer = seat
   session.lastPhase = m.phase
-  saveResult()
-  if (m.phase === 'running' && phaseBefore === 'ready') {
-    leaveIntro()
-    raceClock.preparing = true
-    modal.close()
-  }
-  if (s.preparing) {
-    raceClock.preparing = true
-    syncOpeningSound(s.delay)
-    raceClock.pausedDelay = s.delay
-    raceClock.deadline = performance.now() + s.delay
-    if (s.delay <= quietWindow) settleGrid()
-  }
-  if (s.throwing) mirrorCast(s, true)
-  if (!s.preparing && m.phase === 'running') {
-    raceClock.preparing = false
-    syncRunningMusic(s)
-    if (!wasClosed && m.closed) ringBetBell('closed')
-  }
   if (s.rolls > connection.turnSeen) {
-    connection.turnSeen = raceState.rolls = s.rolls
-    raceState.streak = s.streak
-    raceState.previous = s.previous
-    if (raceState.streak % 2 === 0) playEffect('star', 0.58)
-    renderRollCounts()
-    if (motion.chase) finishMotion(motion.chase.lane)
-    for (const l of lanes) {
-      l.steps = m.steps[l.index]
-      l.token.classList.toggle('active', l.index === raceState.previous)
-    }
-    const l = lanes[raceState.previous],
-      [, id, name] = formAt(l)
-    highlightRoll(raceState.previous)
-    cheerFor(raceState.previous)
-    drawDice(
-      s.dice.map((d) => [d]),
-      0,
-    )
-    liveFace.src = portraits[id].Happy
-    liveFace.alt = ui(name)
-    liveProfile.hidden = false
-    liveProfile.style.setProperty('--team', teams[laneColors[raceState.previous]].ink)
-    refreshRanks()
-    motion.runMs = s.runMs
-    motion.runSince = performance.now()
-    motion.cruiseMs = s.cruiseMs
-    progress.visualTurn = s.visualTurn
-    progress.sprintTurn = s.sprintTurn
-    for (const lane of lanes) {
-      const r = s.racers[lane.index]
-      lane.visibleSteps = r.visibleSteps
-      lane.extraFrames = r.extraFrames
-    }
-    motion.chase = s.chase && { ...s.chase, lane: lanes[s.chase.lane] }
-    if (reduce.matches || !motion.chase) {
-      l.visibleSteps = l.steps
-      motion.chase = null
-    }
-    aimFront(raceState.previous)
-    trackLeaders(lanes.map((l) => l.visibleSteps))
-    drawPositions()
-    if (m.phase === 'settled') {
-      raceState.finished = true
-      dismissPicker()
-      const ms = motion.chase ? Math.max(0, motion.chase.duration - (motion.runMs - motion.chase.at)) : 0
-      motion.finishTimer = setTimeout(() => {
-        finishMotion(l)
-        motion.finishTimer = setTimeout(() => {
-          resultsDialog()
-        }, winnerShotMs())
-      }, ms)
-    }
+    connection.turnSeen = s.rolls
+    if (!wasClosed && m.closed && m.phase === 'running') ringBetBell('closed')
+    saveResult()
+    cast(s)
   }
   if (m.phase === 'draft' && phaseBefore !== 'draft') {
     stopRaceAudio()
+    clearTimeout(raceClock.revealTimer)
     clearTimeout(motion.finishTimer)
     stopRunning()
     raceState.finished = true
@@ -235,5 +185,3 @@ function mirrorGame() {
   }
   paintBets()
 }
-
-export { adoptGame, mirrorGame, publishGame }

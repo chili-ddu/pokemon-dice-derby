@@ -1,5 +1,4 @@
 import { initSound } from './audio/sound.js'
-import { initSnapshot } from './game/snapshot.js'
 import { openStadium } from './network/relay.js'
 import { initCamera } from './stadium/camera.js'
 import { initIntro } from './stadium/intro.js'
@@ -25,7 +24,6 @@ initPicker()
 initLayout()
 initHand()
 initDialog()
-initSnapshot()
 initLoading()
 initChat()
 initLobby()

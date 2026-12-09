@@ -1,3 +1,4 @@
+import { safeName } from '../network/text.js'
 import { memKey } from './keys.ts'
 import { putStore, readStore } from './store.ts'
 import { entrants } from '../data/entrants.js'
@@ -38,13 +39,6 @@ async function setIdentity() {
   }
   if (!navigator.locks) return load()
   await navigator.locks.request(memKey + ':load', load).catch(load)
-}
-
-function safeName(name) {
-  return String(name ?? '')
-    .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '')
-    .trim()
-    .slice(0, 10)
 }
 
 export { defaultNickname, remember, safeName, setIdentity }

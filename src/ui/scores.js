@@ -1,5 +1,5 @@
 import { decodeClip, playEffect, soundBuffers } from '../audio/sound.js'
-import { COUNT_MS, scoreCountEnd, startScoreClock } from '../game/rounds.js'
+import { COUNT_MS, scoreCountEnd } from '../game/rounds.js'
 import { gameState } from '../game/state.js'
 import { locale, ui } from '../locales/language.js'
 import { reduce } from '../stadium/track.js'
@@ -154,7 +154,6 @@ function resultsDialog() {
     delete soundBuffers.finish
     decodeClip('lobby')
   }
-  startScoreClock()
   openDialog(last ? 'FINAL STANDINGS' : raceLabel(), { dismissible: false })
   const podium = racePodium()
   body.append(podium)

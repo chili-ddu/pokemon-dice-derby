@@ -3,13 +3,8 @@ const raceState = {
   streak: 0,
   rolls: 0,
   finished: false,
-  busy: false,
-  automatic: false,
-  autoTimer: 0,
 }
 
-const raceClock = { rollStarted: 0, deadline: 0, pausedDelay: null, preparing: false }
+const raceClock = { rollStarted: 0, deadline: 0, preparing: false, revealTimer: 0, quietTimer: 0 }
 
-const throwState = { throwTimer: 0, pendingThrow: null, botDue: 0, botLeft: null }
-
-export { raceClock, raceState, throwState }
+export { raceClock, raceState }

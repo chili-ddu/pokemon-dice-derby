@@ -1,6 +1,6 @@
-import { LOCK_STEP, SPRINT_METRES, SPRINT_STEP, metresAt } from '../game/rules.ts'
+import { LOCK_STEP, PHOTO_MS as photoDuration, SPRINT_METRES, SPRINT_STEP, metresAt } from '../game/rules.ts'
 import { diceTray } from '../dice/tray.js'
-import { GAP, H, IN, OUT, PI, STRAIGHT_START } from './geometry.ts'
+import { H, IN, OUT, PI, STRAIGHT_START } from './geometry.ts'
 import { easeInOut, introState, setView } from './intro.js'
 import { progress } from './progress.ts'
 import { drawPositions } from './renderer.js'
@@ -30,9 +30,11 @@ function frameTrack() {
   if (!width || !height) return
   // Follow the actual grid row, including every intermediate frame of a button move.
   // Fit the shot to the phone frame. Extra pixels extend the view on both sides.
-  const lensWidth = Math.min(width, 390)
+  const { width: surfaceW, height: surfaceH } = boards.getBoundingClientRect()
+  // The original half-screen lens stays constant when the market gives up extra width.
+  const split = viewport.splitView && !document.body.classList.contains('atHome')
+  const lensWidth = Math.min(split ? surfaceW / 2 : width, 390)
   const trayDepth = diceTray.getBoundingClientRect().height
-  const surfaceH = boards.getBoundingClientRect().height
   if (!surfaceH) return
   // The map and sign (51 + 32px) sit beside the two buttons (37 + 8 + 37px).
   const hudHeight = (height - trayDepth * 0.042 - 3) / viewport.gameScale - 8
@@ -53,7 +55,6 @@ function frameTrack() {
       mapHud.getBoundingClientRect().right - left - mapHud.offsetWidth * viewport.gameScale * mapFit
     cx += ((leftEdge + rightEdge) / 2 - cx) * tuck
   }
-  const groupWidth = Math.min(lensWidth, 2 * cx, 2 * (width - cx))
   mapHud.style.setProperty('--map-fit', String(mapFit))
   const space = Math.max(1, surfaceH - Math.min(126, trayDepth))
   const preset = Math.ceil(Math.min(42, (100 * Math.max(138, lensWidth * 0.45)) / space))
@@ -92,7 +93,6 @@ function frameTrack() {
   cameraState.camera = {
     width,
     cx,
-    groupWidth,
     lensWidth,
     h,
     renderH,
@@ -109,9 +109,19 @@ function frameTrack() {
 function openingWeight(whole) {
   return whole ? 0 : Math.max(0, 1 - Math.max(...lanes.map((l) => l.visibleSteps)) * 2)
 }
+// The HUD shifts the centre of a short view. Limit that pan at the edges
+// instead of shrinking the runners when the tray moves.
+function fitGroup(view, left, right) {
+  const { cx, width } = cameraState.camera
+  if (cx === width / 2) return view
+  const margin = view.size * 0.58 + 3
+  const min = right - (width - cx - margin) / view.z
+  const max = left + (cx - margin) / view.z
+  return { ...view, x: Math.max(min, Math.min(max, view.x)) }
+}
 // Fit the complete home straight group, with room for all nine lanes.
 function frameStraight(pts, ids) {
-  const { groupWidth: w, h, pitch, compact, refH } = cameraState.camera
+  const { lensWidth: w, h, pitch, compact, refH } = cameraState.camera
   const common = packMetres()
   const xs = pts.map((p) => p.x)
   const left = Math.min(...xs),
@@ -143,23 +153,24 @@ function frameStraight(pts, ids) {
   const rowFit = (refH - 120) / (1 + 0.81 * (count - 1))
   const size = Math.min(z * 3.8, w * 0.16, Math.max(18, rowFit))
   const cy = Math.min(h - trackHeight / 2 - Math.min(3, h * 0.05), (h + 100) / 2)
-  return { x, y: (IN + OUT) / 2, z, size, pitch: tilt, cy }
+  return fitGroup({ x, y: (IN + OUT) / 2, z, size, pitch: tilt, cy }, x0, x1)
 }
 // Hold the stripe at 80% until the winner crosses, then follow the winner.
 const tapeX = 0.8
-const photoDuration = 680,
-  winnerHold = 1000
-let photo = null,
+let finishLens = null,
+  photo = null,
   photoFrame = 0
 function finishView() {
-  const { lensWidth: w, h, pitch, compact, refPitch } = cameraState.camera
-  const z = (w * tapeX) / 50,
-    edge = Math.min(h * 0.45, 66 - 20 * compact),
+  const { lensWidth: w, width, cx, h, pitch, compact } = cameraState.camera
+  // Keep the incoming lens and sprite size through the entire pan and any tray swipe.
+  // A tight pack may need a wider stretch of track to fit the leader and stripe together.
+  const size = finishLens.size * w
+  const z = Math.min(finishLens.zoom * w, (w * tapeX - size * 0.6 - 8) / finishLens.distance)
+  const edge = Math.min(h * 0.45, 66 - 20 * compact),
     pad = Math.min(h * 0.07, 12 - 5 * compact)
   const vertical = Math.min(pitch * z, (h - edge - 2 * pad) / (OUT - IN + 2))
-  const size = Math.min(4.1 * z, refPitch * z * GAP * 1.65, 42)
   return {
-    x: H - ((tapeX - 0.5) * w) / z,
+    x: H - ((tapeX - 0.5) * w + width / 2 - cx) / z,
     y: (IN + OUT) / 2,
     z,
     size,
@@ -171,7 +182,7 @@ function finishView() {
 // and allow only the trailing edge of the last runner to leave the frame.
 function sprintBias(view, xs) {
   const positions = xs.slice().sort((a, b) => a - b)
-  const { groupWidth: w } = cameraState.camera,
+  const { lensWidth: w } = cameraState.camera,
     { x, z, size } = view
   const screen = (u) => w * 0.5 + (u - x) * z
   const lead = screen(positions.at(-1))
@@ -180,9 +191,9 @@ function sprintBias(view, xs) {
   return { ...view, x: x + shift / z }
 }
 function framing(whole = cameraState.wide) {
-  if (!whole && cameraState.label === '결승선') return finishView()
+  if (!whole && cameraState.label === '결승선' && finishLens) return finishView()
   const { h, pitch, compact, refH, refPitch } = cameraState.camera
-  const w = whole ? cameraState.camera.lensWidth : cameraState.camera.groupWidth
+  const w = cameraState.camera.lensWidth
   const ids = cameraState.follow.length ? cameraState.follow : lanes.map((l) => l.index)
   const pts = ids.map((i) => runnerPoint(lanes[i]))
   const xs = pts.map((p) => p.x),
@@ -212,7 +223,8 @@ function framing(whole = cameraState.wide) {
     z: zoom,
     cy: top + space * (whole ? 0.51 : 0.54 - 0.035 * opening),
   }
-  return !whole && visibleLead() >= SPRINT_STEP ? sprintBias(view, xs) : view
+  if (whole) return view
+  return fitGroup(visibleLead() >= SPRINT_STEP ? sprintBias(view, xs) : view, x0, x1)
 }
 // Blend in screen space so a runner never swings out of frame as the zoom changes.
 function mixView(a, b, t) {
@@ -265,15 +277,20 @@ function showCrossing(lane) {
   }
   zoom(photo.start)
 }
-function winnerShotMs() {
-  return (reduce.matches ? 0 : photoDuration) + winnerHold
-}
 function moveCameraTo(ids, title, animate) {
-  const prior = animate && cameraState.camera && !reduce.matches ? currentView() : null
+  const prior = animate && cameraState.camera ? currentView() : null
+  if (title === '결승선' && prior) {
+    const w = cameraState.camera.lensWidth
+    finishLens = {
+      size: prior.size / w,
+      zoom: prior.z / w,
+      distance: Math.max(1, H - Math.max(...lanes.map((lane) => runnerPoint(lane).x))),
+    }
+  }
   cameraState.follow = ids
   cameraState.label = title
   cameraState.pan = null
-  if (prior) {
+  if (prior && !reduce.matches) {
     cameraState.pan = { prior, start: motion.runMs, duration: title === '결승선' ? 1050 : 1250 }
   }
 }
@@ -314,6 +331,7 @@ function resetShot() {
   cancelAnimationFrame(photoFrame)
   photoFrame = 0
   photo = null
+  finishLens = null
   progress.visualTurn = 0
   progress.sprintTurn = null
   const phases = crypto.getRandomValues(new Uint32Array(lanes.length))
@@ -357,5 +375,4 @@ export {
   resetShot,
   showCrossing,
   trackLeaders,
-  winnerShotMs,
 }

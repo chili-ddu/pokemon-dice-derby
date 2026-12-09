@@ -133,7 +133,7 @@
   "경기장에 연결 중…": "Connecting to the stadium…",
   "경기장에 다시 연결 중…": "Reconnecting…",
   "방장을 넘기는 중…": "Passing the crown…",
-  "방장 연결 확인 중…": "Checking host connection…",
+  "서버 연결 확인 중…": "Checking server connection…",
   "연결이 지연되고 있어. 다시 시도할게.": "Connection timed out. Retrying…",
   "경기장에 다시 입장 중…": "Rejoining the stadium…",
   "방장 연결을 넘겨받는 중…": "Taking over as host…",

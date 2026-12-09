@@ -9,7 +9,7 @@ const transport = { identity: undefined, socket: null }
 function sendText(text) {
   const socket = transport.socket
   if (socket?.readyState !== WebSocket.OPEN) return false
-  // A large backlog means even the best-effort animation patches are stale.
+  // A large backlog means the connection is stale.
   // Reconnect from the server's last confirmed revision rather than queueing indefinitely.
   if (socket.bufferedAmount > 1024 * 1024) {
     socket.close(4000)
@@ -18,8 +18,8 @@ function sendText(text) {
   socket.send(text)
   return true
 }
-function post(data, to) {
-  return sendText(JSON.stringify(to ? { kind: 'direct', to, data } : data))
+function post(data) {
+  return sendText(JSON.stringify(data))
 }
 
 export { digest, randomId, transport, post, sendText }

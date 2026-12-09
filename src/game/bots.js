@@ -1,26 +1,21 @@
 import { FINISH, advance, laneForSum, outcome, pastBetLine } from './rules.ts'
-import { laneColors } from '../data/entrants.js'
+import { laneColors, teams } from '../data/entrants.js'
 import { vipCatalog } from '../data/trainers.js'
 import { isWin } from './betting.js'
-import { raceState } from './raceState.js'
-import { ownsClock } from './rounds.js'
-import { saveGame } from './snapshot.js'
-import { gameState } from './state.js'
-import { lanes } from '../stadium/runners.js'
-import { paintBets } from '../ui/board.js'
+const lanes = laneColors.map((color) => teams[color])
 
-function estimateBoard() {
+function estimateBoard(match, raceState) {
   // Independent local sequence keeps the game's RNG and actual roll untouched.
-  let seed = gameState.match.steps.reduce(
+  let seed = match.steps.reduce(
     (a, v) => Math.imul(a ^ v, 16777619) >>> 0,
-    893123 + gameState.match.round * 97 + raceState.rolls,
+    893123 + match.round * 97 + raceState.rolls,
   )
   const die = () =>
     1 + Math.floor((((seed = Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296) * 6)
   const trials = 256,
     states = []
   for (let j = 0; j < trials; j++) {
-    const s = gameState.match.steps.slice()
+    const s = match.steps.slice()
     let prev = raceState.previous,
       run = raceState.streak
     for (;;) {
@@ -44,17 +39,17 @@ function estimateBoard() {
     return chances.get(key)
   }
 }
-function botDecision(p, chance) {
+function botDecision(match, raceState, p, chance) {
   const bot = p.bot,
-    own = gameState.match.bets.filter((b) => b.player === p.id)
-  const used = own.map((b) => gameState.match.slots.get(b.spot))
+    own = match.bets.filter((b) => b.player === p.id)
+  const used = own.map((b) => match.slots.get(b.spot))
   const free = p.tokens.map((t, i) => ({ ...t, i })).filter((t) => !own.some((b) => b.token === t.i))
-  const lead = Math.max(...gameState.match.steps)
+  const lead = Math.max(...match.steps)
   // Count distinct opponents per runner, including different rank targets.
   const fans = new Map()
   if (bot.type === 'crowd')
-    for (const bet of gameState.match.bets) {
-      const spot = gameState.match.slots.get(bet.spot)
+    for (const bet of match.bets) {
+      const spot = match.slots.get(bet.spot)
       if (bet.player === p.id || spot.tab !== 'rank') continue
       if (!fans.has(spot.lane)) fans.set(spot.lane, new Set())
       fans.get(spot.lane).add(bet.player)
@@ -62,11 +57,11 @@ function botDecision(p, chance) {
   const savingBig = bot.type === 'reserve' && lead < 9 && raceState.rolls < 28
   const smallest = savingBig ? Math.min(...free.map((t) => t.value)) : 0
   let best = null
-  for (const s of gameState.match.spots) {
+  for (const s of match.spots) {
     const rank = s.tab === 'rank',
       prob = chance(s)
     if (prob === 0) continue
-    const diff = rank ? lead - gameState.match.steps[s.lane] : 0
+    const diff = rank ? lead - match.steps[s.lane] : 0
     let preference = 0
     switch (bot.type) {
       case 'balanced':
@@ -118,8 +113,8 @@ function botDecision(p, chance) {
     if (rank && used.some((b) => b.lane === s.lane)) preference -= 3
     for (const token of free) {
       if (savingBig && token.value !== smallest) continue
-      if (!gameState.match.canPlace(p.id, token.i, s)) continue
-      const { gain, loss } = gameState.match.betPoints(p, s, token)
+      if (!match.canPlace(p.id, token.i, s)) continue
+      const { gain, loss } = match.betPoints(p, s, token)
       const expected = prob * gain - (1 - prob) * loss
       const reserve = prob < 0.45 && bot.type !== 'long' && free.length > 1 ? 0.85 * token.value : 0
       const score = preference + expected * 0.72 - reserve
@@ -129,46 +124,41 @@ function botDecision(p, chance) {
   return best
 }
 // Each bot can place at most one bet per throw, even across host changes.
-function runBotBets(openingSeconds = 0) {
-  if (!ownsClock() || gameState.match.phase !== 'running' || !gameState.match.players.some((p) => p.bot))
-    return
+function runBotBets(match, raceState, openingSeconds = 0) {
+  if (match.phase !== 'running' || !match.players.some((p) => p.bot)) return
   let chance = null,
     changed = false
-  const lead = Math.max(...gameState.match.steps),
-    crossed = pastBetLine(gameState.match.steps)
-  for (const p of gameState.match.players) {
-    if (!p.bot || !gameState.match.eligible(p)) continue
-    const own = gameState.match.bets.filter((b) => b.player === p.id).length
+  const lead = Math.max(...match.steps),
+    crossed = pastBetLine(match.steps)
+  for (const p of match.players) {
+    if (!p.bot || !match.eligible(p)) continue
+    const own = match.bets.filter((b) => b.player === p.id).length
     if (own >= p.tokens.length) continue
     const target = p.bot.turns[own] ?? 40 + 2 * (own - 4)
     if (!raceState.rolls) {
       if (own || target !== 0 || openingSeconds < (p.bot.type === 'team' ? 3 : 7)) continue
     } else if (raceState.rolls < target && crossed < 2 && lead < 12) continue
     if (p.lastBetTurn === raceState.rolls) continue
-    chance ??= estimateBoard()
-    const choice = botDecision(p, chance)
+    chance ??= estimateBoard(match, raceState)
+    const choice = botDecision(match, raceState, p, chance)
     if (!choice) continue
     const { s, token } = choice
-    if (!gameState.match.place(p.id, token.i, s.id)) continue
+    if (!match.place(p.id, token.i, s.id)) continue
     p.lastBetTurn = raceState.rolls
     changed = true
   }
-  if (changed) {
-    paintBets()
-    saveGame()
-  }
+  return changed
 }
-function botDraft() {
-  if (!ownsClock()) return
-  for (const p of gameState.match.players) {
-    const offered = gameState.match.deals[p.id]
-    if (!p.bot || !offered || gameState.match.pendingVip?.[p.id] != null) continue
+function botDraft(match, now) {
+  for (const p of match.players) {
+    const offered = match.deals[p.id]
+    if (!p.bot || !offered || match.pendingVip?.[p.id] != null) continue
     const value = (id) => {
       const c = vipCatalog[id],
         index = p.bot.vip.indexOf(c.effect)
       return (index === -1 ? 0 : 10 - index * 2) + (c.value || 0) + (c.effect === 'gift' ? 3 : 0)
     }
-    gameState.match.selectVip(p.id, value(offered[1]) > value(offered[0]) ? offered[1] : offered[0])
+    match.selectVip(p.id, value(offered[1]) > value(offered[0]) ? offered[1] : offered[0], now)
   }
 }
 

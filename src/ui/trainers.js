@@ -3,11 +3,10 @@ import { playEffect } from '../audio/sound.js'
 import { teams } from '../data/entrants.js'
 import { vipCatalog } from '../data/trainers.js'
 import { sideReward } from '../game/betting.js'
-import { CHOICE_MS, finalizeVip, intermission, ownsClock, schedulePhase } from '../game/rounds.js'
+import { CHOICE_MS, intermission } from '../game/rounds.js'
 import { gameState } from '../game/state.js'
 import { locale, ui } from '../locales/language.js'
-import { handleAction } from '../network/actions.js'
-import { isLeader, mySeat, session } from '../network/session.js'
+import { mySeat, session } from '../network/session.js'
 import { post } from '../network/transport.js'
 import { formAt, lanes } from '../stadium/runners.js'
 import { energyMark } from './board.js'
@@ -273,13 +272,11 @@ function choiceDialog(id) {
           )
             return
           if (Date.now() >= gameState.match.stageUntil) {
-            if (ownsClock()) finalizeVip()
             return
           }
           if (!session.connected || mySeat() !== id) return
           const action = { kind: 'vip', card: c, game: session.room.gameId, round }
-          if (isLeader()) handleAction(session.me, action)
-          else if (!post(action)) return
+          if (!post(action)) return
           if (
             gameState.match !== table ||
             round !== gameState.match.round ||
@@ -307,8 +304,6 @@ function choiceDialog(id) {
 }
 function onlineDraft() {
   if (gameState.match.phase !== 'draft') return
-  if (!gameState.match.stageUntil && ownsClock()) gameState.match.stageUntil = Date.now() + CHOICE_MS
-  schedulePhase()
   choiceDialog(mySeat())
 }
 

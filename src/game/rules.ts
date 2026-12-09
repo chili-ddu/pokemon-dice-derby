@@ -16,6 +16,11 @@ const distanceLabel = (steps: number) => Math.round(metresAt(steps)) + 'm'
 const atFinishRemaining = (steps: number) => distanceLabel(FINISH - steps)
 // This clock only drives the broadcast. Match distance and bets use integer steps.
 // Keep a fixed pace on the straight until betting closes.
+export const RESULT_MS = 10000,
+  CHOICE_MS = 20000,
+  FINAL_MS = 20000,
+  PHOTO_MS = 680,
+  HOLD_MS = 1000
 const timing = { opening: 10000, curve: 1200, straight: 2500, closed: 1600, winningMove: 2500 }
 const pastBetLine = (steps: readonly number[]) => steps.filter((step) => step >= 10).length
 const laneForSum = (sum: number) => Math.max(0, Math.min(8, sum - 3))

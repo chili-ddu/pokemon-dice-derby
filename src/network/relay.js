@@ -1,55 +1,28 @@
 import { reportGameplay } from '../analytics/gameplay.js'
 import { gamePath, setRoomScope } from '../storage/keys.ts'
 import { armBell } from '../audio/sound.js'
-import { entrants } from '../data/entrants.js'
 import { BettingMatch } from '../game/betting.js'
 import { startRound } from '../game/race.js'
-import { finalizeVip } from '../game/rounds.js'
 import { gameState } from '../game/state.js'
 import { locale, ui } from '../locales/language.js'
-import { handleAction } from './actions.js'
-import { cancelHostRequest, handoffState } from './handoff.js'
-import { adoptGame, mirrorGame, publishGame } from './mirror.js'
-import { applyPatch, resetPatches } from './patch.ts'
-import { connection, isLeader, members, mySeat, myself, queueAt, session } from './session.js'
-import { broadcast } from './sync.js'
+import { mirrorGame } from './mirror.js'
+import { applyPatch } from './patch.ts'
+import { connection, mySeat, myself, queueAt, session } from './session.js'
 import { digest, post, transport } from './transport.js'
 import { creationChallenge } from './turnstile.js'
 import { readBook } from '../storage/book.js'
-import { grace, invitationUrl, joinTimeoutMs, parseInvitation, recoveryMs, roomAddress } from './invite.ts'
+import { invitationUrl, joinTimeoutMs, parseInvitation, recoveryMs, roomAddress } from './invite.ts'
 import { setupInviteLink, showEntryError, waitForCreate } from '../ui/invite.js'
-import { defaultNickname, safeName, setIdentity } from '../storage/profile.js'
+import { setIdentity } from '../storage/profile.js'
 import { recordState } from '../storage/records.js'
 import { persistChat, restoreChatHistory, showChat } from '../ui/chat.js'
-import { avatars, byId, modal, spotList } from '../ui/elements.js'
+import { byId, modal, spotList } from '../ui/elements.js'
 import { boards } from '../ui/layout.js'
 import { bootScreen } from '../ui/boot.ts'
 import { haltView, renderHall, showLobby } from '../ui/lobby.js'
 import { dismissPicker } from '../ui/picker.js'
-import { peerSummaries, receiveStats } from '../ui/records.js'
+import { receiveStats } from '../ui/records.js'
 
-function addMember(id, name) {
-  let p = members().find((p) => p.id === id)
-  if (!p) {
-    const named = entrants.findIndex((e) => name.startsWith(e[2][0][2]))
-    p = { id, name, ready: false, avatar: named >= 0 ? named : parseInt(id.slice(0, 6), 16) % 9 }
-    const used = members().map((m) => m.avatar)
-    if (named < 0 && used.includes(p.avatar)) p.avatar = avatars.findIndex((_, i) => !used.includes(i))
-    if (p.avatar < 0) p.avatar = 0
-    session.room.queue.push(p)
-  }
-  if (!session.room.playing) p.name = name
-  p.online = true
-  delete p.gone
-  return p
-}
-function dropMember(id) {
-  const p = members().find((x) => x.id === id)
-  if (!p) return
-  p.online = false
-  p.gone = Date.now()
-  p.ready = false
-}
 function statusMessage(text) {
   connection.netMessage = text
   if (bootScreen.isConnected) byId('bootStatus').textContent = text
@@ -76,9 +49,6 @@ function stopSocket() {
   const socket = transport.socket
   transport.socket = null
   session.hosting = session.connected = false
-  cancelHostRequest()
-  peerSummaries.clear()
-  resetPatches()
   socket?.close()
 }
 function fail(message) {
@@ -104,9 +74,8 @@ function pause() {
     deadline(recoveryMs)
   }
   session.hosting = session.connected = false
-  cancelHostRequest()
   boards.inert = true
-  statusMessage(ui('방장 연결 확인 중…'))
+  statusMessage(ui('서버 연결 확인 중…'))
 }
 function reconnect() {
   if (connection.leaving) return
@@ -123,39 +92,6 @@ function ready(leader) {
   boards.inert = false
   spotList.inert = false
 }
-function publishFull() {
-  resetPatches()
-  if (session.room.playing) publishGame()
-  else broadcast()
-}
-function lead(d) {
-  cancelHostRequest()
-  peerSummaries.clear()
-  session.room = d.room ?? {
-    seats: [],
-    queue: [],
-    lockedChairs: [],
-    playing: false,
-    game: null,
-    gameId: '',
-    revision: 0,
-  }
-  session.room.owner = session.me
-  const live = new Set(d.members.map((p) => p.id))
-  for (const p of members()) if (!p.bot && !live.has(p.id) && p.online) dropMember(p.id)
-  for (const p of d.members) {
-    const previous = members().find((player) => player.id === p.id)
-    const name = p.id === session.me ? transport.identity.name : (previous?.name ?? p.name)
-    addMember(p.id, safeName(name) || defaultNickname)
-  }
-  ready(true)
-  if (session.room.playing) {
-    const game = session.room.game
-    if (d.remaining != null) game.table.stageUntil = Date.now() + d.remaining
-    adoptGame(game, true)
-  } else showLobby()
-  publishFull()
-}
 function follow(d) {
   if (d.kind === 'patch') {
     const next = applyPatch(session.room, d)
@@ -171,13 +107,13 @@ function follow(d) {
   if (!myself()) return
   if (session.room.game?.table.stageUntil && d.sentAt)
     session.room.game.table.stageUntil += Date.now() - d.sentAt
-  ready(false)
+  ready(session.room.owner === session.me)
   if (hadSeat && queueAt() >= 0) {
     dismissPicker()
     modal.close()
   }
   if (session.room.playing) {
-    mirrorGame()
+    mirrorGame(d.sentAt)
     reportGameplay(session.room, mySeat())
   } else showLobby()
 }
@@ -210,29 +146,9 @@ async function receive(socket, d) {
     if (!session.room) restoreChatHistory()
     return
   }
-  if (d.kind === 'probe') return post({ kind: 'ping' })
-  if (d.kind === 'lead') return lead(d)
-  if (d.kind === 'following' || d.kind === 'paused') return pause()
-  if (isLeader()) {
-    if (d.kind === 'action') handleAction(d.id, d.data)
-    if (d.kind === 'resync') publishFull()
-    if (d.kind === 'arrive') {
-      addMember(d.id, safeName(d.name) || defaultNickname)
-      publishFull()
-    }
-    if (d.kind === 'depart') {
-      if (handoffState.hostRequest?.id === d.id) cancelHostRequest()
-      peerSummaries.delete(d.id)
-      dropMember(d.id)
-      broadcast()
-    }
-    return
-  }
   if (d.kind === 'state' || d.kind === 'patch') follow(d)
   else if (d.kind === 'chat') showChat(d)
   else if (d.kind === 'stats-request' || d.kind === 'stats-reply') receiveStats(d)
-  else if (d.kind === 'host-probe' && session.connected && !session.room.playing && myself())
-    post({ kind: 'host-ready', nonce: d.nonce })
 }
 function connect() {
   if (connection.leaving) return
@@ -273,23 +189,6 @@ function service() {
   // Background tabs can wake minutes later. Probe before deciding the link has died.
   if (pingAt && now - pingAt > 10000) return reconnect()
   if (!pingAt && now - lastBeat > 20000 && post({ kind: 'ping' })) pingAt = now
-  if (!isLeader()) return
-  let changed = false
-  for (const p of members()) {
-    if (p.online || now - p.gone < grace) continue
-    if (session.room.queue.includes(p)) session.room.queue.splice(session.room.queue.indexOf(p), 1)
-    else if (!session.room.playing) session.room.seats.splice(session.room.seats.indexOf(p), 1)
-    else continue
-    changed = true
-  }
-  if (
-    session.room.playing &&
-    gameState.match.phase === 'draft' &&
-    gameState.match.stageUntil &&
-    now >= gameState.match.stageUntil
-  )
-    finalizeVip()
-  if (changed) broadcast()
 }
 async function openStadium() {
   gameState.match = new BettingMatch(1)
@@ -334,7 +233,6 @@ async function openStadium() {
     window.addEventListener('pagehide', () => {
       connection.leaving = true
       clearTimeout(entryTimer)
-      if (isLeader() && session.room.playing) publishGame()
       if (session.room?.playing) haltView()
       stopSocket()
     })

@@ -12,30 +12,26 @@ import {
 import { stadiumBots } from '../data/bots.js'
 import { trayMotion } from '../dice/tray.js'
 import { BettingMatch } from '../game/betting.js'
-import { setAuto, startRound } from '../game/race.js'
-import { raceClock, raceState, throwState } from '../game/raceState.js'
+import { startRound } from '../game/race.js'
+import { raceClock } from '../game/raceState.js'
 import { clearIntermission } from '../game/rounds.js'
 import { gameState } from '../game/state.js'
 import { locale, ui } from '../locales/language.js'
 import { sendAction } from '../network/actions.js'
-import { handoffState } from '../network/handoff.js'
 import { connection, isLeader, members, mySeat, myself, queueAt, session } from '../network/session.js'
-import { broadcast } from '../network/sync.js'
-import { randomId, transport } from '../network/transport.js'
+import { transport } from '../network/transport.js'
 import { frameTrack, photoFrame } from '../stadium/camera.js'
 import { clearDeck, gridState, introState, stopWaiting } from '../stadium/intro.js'
 import { stopRunning } from '../stadium/movement.js'
 import { motion } from '../stadium/state.js'
 import { reduce } from '../stadium/track.js'
-import { publicSummary } from '../storage/book.js'
 import { defaultNickname, remember, safeName } from '../storage/profile.js'
-import { paintBets } from './board.js'
 import { clearChat, lobbyControls } from './chat.js'
 import { playerColors } from './common.js'
 import { control, element } from './dom.js'
-import { avatars, byId, modal, nick, play, spotList } from './elements.js'
+import { byId, modal, nick, play, spotList } from './elements.js'
 import { rosterChip, rosterRecordButton } from './host.js'
-import { boards, enterRaceLayout } from './layout.js'
+import { boards } from './layout.js'
 import { revealGame } from './loading.js'
 import { dismissPicker } from './picker.js'
 
@@ -50,18 +46,6 @@ function firstOpenChair() {
     if (!chairLocked(chair) && !session.room.seats.some((p) => p.chair === chair)) return chair
   }
   return -1
-}
-function hasVacancy() {
-  return firstOpenChair() >= 0
-}
-function assignChairs() {
-  const free = new Set([0, 1, 2, 3, 4, 5, 6, 7].filter((i) => !chairLocked(i)))
-  for (const p of session.room.seats) if (!free.delete(p.chair)) delete p.chair
-  for (const p of session.room.seats)
-    if (p.chair == null) {
-      p.chair = free.values().next().value
-      free.delete(p.chair)
-    }
 }
 function chairOf(i) {
   return session.room?.seats[i]?.chair ?? i
@@ -166,7 +150,7 @@ function renderHall() {
         if (choosing) {
           const joinButton = control(
             undefined,
-            () => sendAction({ kind: 'choose-chair', chair, stats: publicSummary() }),
+            () => sendAction({ kind: 'choose-chair', chair }),
             'join-chair',
           )
           joinButton.setAttribute(
@@ -180,7 +164,7 @@ function renderHall() {
           li.append(joinButton)
         }
         if (host) {
-          const toggle = control(undefined, () => toggleChair(chair), 'seat-lock')
+          const toggle = control(undefined, () => sendAction({ kind: 'toggle-chair', chair }), 'seat-lock')
           toggle.setAttribute(
             'aria-label',
             locale.english ? 'Lock ' + chipColorsEn[chair] + ' seat' : chipColors[chair] + ' 자리 잠금',
@@ -193,7 +177,7 @@ function renderHall() {
             toggle.innerHTML =
               '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 10V7a5 5 0 0 1 10 0"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg>'
           } else toggle.append(blank)
-          const add = control(undefined, () => addRandomBot(chair), 'fill-bot')
+          const add = control(undefined, () => sendAction({ kind: 'add-bot', chair }), 'fill-bot')
           add.title = ui('랜덤 BOT 추가')
           add.setAttribute(
             'aria-label',
@@ -229,7 +213,11 @@ function renderHall() {
       }
       li.append(rosterChip(p, i), d)
       if (host && p.bot) {
-        const remove = control(undefined, () => removeBot(p.id), 'remove-bot')
+        const remove = control(
+          undefined,
+          () => sendAction({ kind: 'remove-bot', target: p.id }),
+          'remove-bot',
+        )
         remove.innerHTML =
           '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg>'
         remove.setAttribute(
@@ -261,7 +249,6 @@ function canLaunch() {
   return (
     isLeader() &&
     !session.room.playing &&
-    !handoffState.hostRequest &&
     session.room.seats.length >= 2 &&
     session.room.seats.every((p) => p.online && (p.id === session.room.owner || p.ready))
   )
@@ -310,46 +297,6 @@ function renderHallAction() {
           : ui('준비가 되면 READY를 눌러 줘.')
 }
 const nameNotice = byId('nameNotice')
-function canEditSeats() {
-  return isLeader() && !session.room.playing && !handoffState.hostRequest
-}
-function toggleChair(chair) {
-  if (!canEditSeats() || session.room.seats.some((p) => p.chair === chair)) return
-  if (chairLocked(chair)) {
-    session.room.lockedChairs = session.room.lockedChairs.filter((c) => c !== chair)
-  } else (session.room.lockedChairs ??= []).push(chair)
-  broadcast()
-}
-function addRandomBot(chair) {
-  if (
-    !canEditSeats() ||
-    chairLocked(chair) ||
-    !hasVacancy() ||
-    session.room.seats.some((p) => p.chair === chair)
-  )
-    return
-  const pool = stadiumBots.filter((b) => !session.room.seats.some((p) => p.bot === b.type))
-  const bot = pool[Math.floor(Math.random() * pool.length)]
-  if (!bot) return
-  const avatar = avatars.findIndex((_, i) => !session.room.seats.some((p) => p.avatar === i))
-  session.room.seats.push({
-    id: 'bot-' + bot.type,
-    bot: bot.type,
-    name: 'BOT ' + bot.name,
-    avatar,
-    chair,
-    ready: true,
-    online: true,
-  })
-  broadcast()
-}
-function removeBot(id) {
-  if (!canEditSeats()) return
-  const i = session.room.seats.findIndex((p) => p.id === id && p.bot)
-  if (i < 0) return
-  session.room.seats.splice(i, 1)
-  broadcast()
-}
 function hallThump(delay) {
   const ctx = bellContext
   if (!audioEnabled.effects || ctx?.state !== 'running' || document.hidden) return
@@ -412,22 +359,12 @@ function onlineHint() {
   // Spectators can scroll the board. availableTokens() keeps every bet disabled.
   spotList.inert = !session.connected
 }
-function releaseLobby() {
-  session.room.playing = false
-  session.room.game = null
-  session.room.gameId = ''
-  session.room.seats = session.room.seats.filter((p) => p.online)
-  session.room.queue = session.room.queue.filter((p) => p.online)
-  session.room.seats.forEach((p) => (p.ready = !!p.bot))
-  showLobby()
-  broadcast()
-}
 function haltView() {
   stopRaceAudio()
   clearEffects()
   clearIntermission()
-  clearTimeout(throwState.throwTimer)
-  clearTimeout(raceState.autoTimer)
+  clearTimeout(raceClock.revealTimer)
+  clearTimeout(raceClock.quietTimer)
   clearTimeout(motion.finishTimer)
   stopRunning()
   stopWaiting()
@@ -438,7 +375,6 @@ function haltView() {
   cancelAnimationFrame(photoFrame)
   dismissPicker()
   modal.close()
-  raceState.automatic = false
   raceClock.deadline = 0
 }
 function showLobby() {
@@ -464,12 +400,7 @@ function showLobby() {
 // The host may move a human player. Other peers may only move themselves.
 function canMovePlayer(p) {
   return (
-    session.connected &&
-    !session.room.playing &&
-    !handoffState.hostRequest &&
-    p.online &&
-    !p.bot &&
-    (isLeader() || p.id === session.me)
+    session.connected && !session.room.playing && p.online && !p.bot && (isLeader() || p.id === session.me)
   )
 }
 function queueArrow(p) {
@@ -480,28 +411,6 @@ function queueArrow(p) {
   button.innerHTML =
     '<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
   return button
-}
-function moveToQueue(actor, id) {
-  if (session.room.playing || handoffState.hostRequest || (actor !== id && actor !== session.me)) return
-  const i = session.room.seats.findIndex((v) => v.id === id)
-  if (i < 0 || !canMovePlayer(session.room.seats[i])) return
-  const [p] = session.room.seats.splice(i, 1)
-  delete p.chair
-  p.ready = false
-  session.room.queue.push(p)
-  broadcast()
-}
-// Resolve each explicit join against the latest seats, including simultaneous taps.
-function chooseChair(player) {
-  const index = session.room.queue.indexOf(player)
-  if (index < 0 || !isLeader() || session.room.playing) return
-  const chair = firstOpenChair()
-  if (chair < 0) return
-  session.room.queue.splice(index, 1)
-  player.chair = chair
-  player.ready = false
-  session.room.seats.push(player)
-  broadcast()
 }
 function initLobby() {
   nick.oninput = () => {
@@ -563,29 +472,14 @@ function initLobby() {
     // A seat, readiness or the host may change during the landing.
     if (!host || session.room !== lobby || !canLaunch() || !document.body.classList.contains('inHall'))
       return
-    session.room.playing = true
-    session.room.gameId = randomId()
-    session.room.game = null
-    gameState.match = new BettingMatch(session.room.seats.length)
-    session.room.seats.forEach((p, i) => {
-      if (p.bot) gameState.match.players[i].bot = stadiumBots.find((b) => b.type === p.bot)
-    })
-    enterRaceLayout()
-    session.applying = true
-    startRound()
-    gameState.viewer = Math.max(0, mySeat())
-    session.applying = false
-    paintBets()
-    setAuto(true)
+    sendAction({ kind: 'start' })
   }
 }
 
 export {
-  assignChairs,
   botDisplayName,
   chairChip,
   chairOf,
-  chooseChair,
   displaySeats,
   guestTip,
   haltView,
@@ -593,10 +487,8 @@ export {
   initLobby,
   lobbyOwner,
   markBotName,
-  moveToQueue,
   nameNotice,
   onlineHint,
-  releaseLobby,
   renderHall,
   renderHallAction,
   seatChip,

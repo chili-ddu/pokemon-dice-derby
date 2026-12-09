@@ -34,7 +34,7 @@ const gridState = { lift: null, waitingFrame: 0, gridStill: false, settling: nul
 const quietWindow = 5000,
   idleRate = 0.045
 function quietElapsed(now) {
-  const left = raceClock.deadline ? raceClock.deadline - now : (raceClock.pausedDelay ?? 0)
+  const left = raceClock.deadline ? raceClock.deadline - now : 0
   return Math.max(0, quietWindow - left)
 }
 // Assign each runner a return to its resting pose. Choose the sprite cycle

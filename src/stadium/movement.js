@@ -1,6 +1,5 @@
 import { FINISH, TURN_MS, timing } from '../game/rules.ts'
 import { clearEffects, playEffect, stopRaceAudio } from '../audio/sound.js'
-import { nextInterval, throwLimit } from '../game/race.js'
 import { raceClock, raceState } from '../game/raceState.js'
 import { gameState } from '../game/state.js'
 import { showCrossing, trackLeaders } from './camera.js'
@@ -18,7 +17,6 @@ function resetRunning() {
   stopWaiting()
   resetFront()
   cancelAnimationFrame(cameraState.motionFrame)
-  clearTimeout(motion.botTimer)
   cameraState.motionFrame = 0
   motion.chase = null
   motion.runSince = null
@@ -108,13 +106,12 @@ function finishMotion(lane) {
     showCrossing(lane)
   }
 }
-function moveRunner(lane) {
+function moveRunner(lane, expectedThrow) {
   const now = performance.now(),
     start = lane.visibleSteps,
     end = lane.steps
   const win = end === FINISH
   runClock(now)
-  motion.cruiseMs = nextInterval()
   const duration = win
     ? Math.max(
         1550,
@@ -129,7 +126,6 @@ function moveRunner(lane) {
     drawPositions()
     return win ? TURN_MS : duration
   }
-  const expectedThrow = Math.min(1080, throwLimit())
   const span = win ? duration : duration + expectedThrow
   const boost = (span / 1000) * (5.7 + Math.min(3, end - start - 1) * 1.2)
   const finishFrom = win ? packMetres() : null
@@ -144,7 +140,7 @@ function moveRunner(lane) {
     finishFrom,
   }
 
-  if (raceState.automatic || win) startRunning()
+  startRunning()
   return duration
 }
 

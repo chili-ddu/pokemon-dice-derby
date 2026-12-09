@@ -308,7 +308,6 @@
     <span class="step-count" id="liveDistance"></span>
   </div>
   <div id="introCaption" hidden><span class="bib"></span><strong id="introName"></strong><span id="introTeam"></span></div>
-  <div id="chatFeed" role="log" aria-label="경기 채팅" aria-live="polite" aria-relevant="additions"></div>
   <div id="raceUpdates" role="status"><span id="status"></span> <span id="detail"></span></div>
 </section>
   <section id="diceTray" role="separator" tabindex="0" aria-label="경기장이나 주사위판을 위아래로 쓸어 경기장 높이 조절" aria-orientation="horizontal" aria-controls="track betBody" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1">
@@ -320,6 +319,7 @@
     </div>
   </section>
   <button type="button" id="hallAction" aria-live="polite" aria-describedby="hallHelp" hidden disabled><span></span></button>
+  <div id="chatFeed" role="log" aria-label="경기 채팅" aria-live="polite" aria-relevant="additions"></div>
   <ol id="chatHistory" class="chat-history" aria-label="채팅 기록" tabindex="0" hidden></ol>
   <section id="betBody" class="wager" aria-label="베팅판">
     <form id="raceChat" aria-label="경기 채팅">
@@ -390,8 +390,8 @@
         <img loading="lazy" lang="en" class="rule-shot" draggable="false" alt="Ash’s blue chip, the spectate arrow, host Cynthia and spectator Misty" src="/images/guide/93764bfb3c7a.webp">
         <p lang="ko"><b>CREATE</b>로 방을 만들고 <b>초대 링크 복사</b>로 친구에게 링크를 보내 줘. 초대받은 친구는 링크를 열면 돼.</p>
         <p lang="en">Tap <b>CREATE</b>, then <b>Copy link</b> and send the link to your friends. Open an invitation to join its room.</p>
-        <p lang="ko">처음엔 관전자야. <b>＋</b>를 눌러 참가해. 시작 전에는 내 이름 옆 <b>→</b>를 눌러 관전으로 돌아갈 수 있어.</p>
-        <p lang="en">You start as a spectator. Tap <b>＋</b> to join. Before the start, tap <b>→</b> by your name to spectate again.</p>
+        <p lang="ko">방을 만들면 첫 자리에 앉아. 초대받았다면 관전하다가 <b>＋</b>로 참가해. 시작 전에는 <b>→</b>로 관전할 수 있어.</p>
+        <p lang="en">The host starts in the first seat. Guests can tap <b>＋</b> to play. Tap <b>→</b> to spectate before the start.</p>
         <p lang="ko"><b>왕관</b>을 단 방장은 빈자리를 잠그거나 로봇을 눌러 BOT을 추가해. 관전 중에도 시작할 수 있어.</p>
         <p lang="en">The host wears a <b>crown</b>. They can lock seats, tap the robot to add bots, and start while spectating.</p>
         </div>

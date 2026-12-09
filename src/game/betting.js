@@ -168,6 +168,18 @@ class BettingMatch {
       this.effects(p, 'pig').some((id) => vipCatalog[id].value === t.value && !p.usedPig.includes(id))
     )
   }
+  // Resolve shared cards against the latest occupied holes.
+  betTarget(player, index, spot) {
+    if (!spot) return null
+    if (spot.tab !== 'exotic') return this.canPlace(player, index, spot) ? spot : null
+    let shared = null
+    for (const slot of this.spots) {
+      if (slot.exotic !== spot.exotic || !this.canPlace(player, index, slot)) continue
+      if (!this.occupants(slot).length) return slot
+      shared ??= slot
+    }
+    return shared
+  }
   place(player, token, id, rolls, now = Date.now()) {
     const spot = this.slots.get(id)
     if (!this.canPlace(player, token, spot)) return false
@@ -262,11 +274,11 @@ class BettingMatch {
     this.deals = this.players.map(() => [draw(), draw()])
     return true
   }
-  selectVip(player, id) {
+  selectVip(player, id, now = Date.now()) {
     if (
       this.phase !== 'draft' ||
       !this.stageUntil ||
-      Date.now() >= this.stageUntil ||
+      now >= this.stageUntil ||
       !this.deals[player]?.includes(id)
     )
       return false

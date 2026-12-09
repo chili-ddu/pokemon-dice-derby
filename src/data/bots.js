@@ -1,4 +1,4 @@
-// Online bots have a seat but no peer. The host runs their decisions.
+// Online bots have a seat but no peer. The room server runs their decisions.
 const stadiumBots = [
   { name: '빛나', style: '팀 응원', turns: [0, 8, 18, 27], vip: ['side', 'extra', 'fav'], type: 'team' },
   {

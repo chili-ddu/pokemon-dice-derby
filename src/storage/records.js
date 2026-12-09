@@ -1,7 +1,6 @@
 import { gameState } from '../game/state.js'
-import { sendAction } from '../network/actions.js'
-import { isLeader, mySeat, session } from '../network/session.js'
-import { appendResult, publicSummary, recordsPrefix } from './book.js'
+import { mySeat, session } from '../network/session.js'
+import { appendResult, recordsPrefix } from './book.js'
 
 const recordState = { lastRecordKey: '', recordError: false }
 function saveResult() {
@@ -34,7 +33,6 @@ function saveResult() {
     appendResult(key, item)
     recordState.lastRecordKey = key
     recordState.recordError = false
-    if (!isLeader()) sendAction({ kind: 'stats-update', stats: publicSummary() })
   } catch {
     recordState.recordError = true
   }

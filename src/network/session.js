@@ -5,7 +5,6 @@ const connection = {
   leaving: false,
   shownGame: '',
   turnSeen: -1,
-  castSeen: -1,
   netMessage: ui('경기장에 연결 중…'),
 }
 const isLeader = () => session.hosting && session.connected && session.room?.owner === session.me

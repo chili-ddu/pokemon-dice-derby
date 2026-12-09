@@ -65,7 +65,12 @@ function client(
 async function create(t) {
   const host = client(t)
   const { id, token } = await host.take('welcome')
-  assert.equal((await host.take('lead')).members[0].id, id)
+  const { room } = await host.take('state')
+  assert.equal(room.owner, id)
+  assert.equal(room.seats.length, 1)
+  assert.equal(room.seats[0].id, id)
+  assert.equal(room.seats[0].chair, 0)
+  assert.equal(room.queue.length, 0)
   return { host, id, token }
 }
 const snapshot = (owner, people = [], revision = 1) => ({
@@ -88,55 +93,102 @@ test('only the configured site may use the relay, and a link cannot create a roo
   await client(t, random(16)).take('closed')
 })
 
-test('the relay fixes sender identity, isolates rooms and rejects stale host writes', async (t) => {
+test('only CREATE seats the host, and reconnect preserves the selected role', async (t) => {
   const { host, id, token } = await create(t)
-  const other = await create(t)
-  const b = client(t, token)
-  const guest = (await b.take('welcome')).id
-  const arrive = await host.take('arrive')
-  assert.deepEqual(arrive, { kind: 'arrive', id: guest, name: 'ab' })
-  host.send(snapshot(id, [guest]))
+  const guest = client(t, token)
+  const invited = (await guest.take('welcome')).id
+  const joined = (await host.take('state')).room
+  assert.equal(joined.seats.length, 1)
+  assert.equal(joined.queue[0].id, invited)
+  const reload = client(t, token, host.proof)
+  const seated = (await reload.take('state')).room
+  assert.deepEqual(seated.seats, joined.seats)
+  reload.send({ kind: 'wait', target: id })
+  assert.equal((await reload.take('state')).room.seats.length, 0)
+  const back = client(t, token, host.proof)
+  const watching = (await back.take('state')).room
+  assert.equal(watching.owner, id)
+  assert.equal(watching.seats.length, 0)
+  assert.ok(watching.queue.some((p) => p.id === id))
+})
+
+test('the server fixes sender identity, isolates rooms and ignores forged authority', async (t) => {
+  const { host, id, token } = await create(t),
+    other = await create(t)
+  const b = client(t, token),
+    guest = (await b.take('welcome')).id
+  await host.take('state')
   await b.take('state')
   b.send({ kind: 'transfer', to: guest })
   b.send(snapshot(guest, [], 500))
-  b.send({ kind: 'ready', id, ready: true })
-  assert.equal((await host.take('action')).id, guest)
+  b.send({ kind: 'add-bot', chair: 4 })
+  b.send({ kind: 'choose-chair', id })
+  const room = (await host.take('state')).room
+  assert.equal(room.owner, id)
+  assert.equal(room.revision, 3)
+  assert.deepEqual(
+    room.seats.map((p) => p.id),
+    [id, guest],
+  )
+  b.send({ kind: 'chat', game: '', sender: id, text: 'hi' })
+  assert.equal((await host.take('chat')).sender, guest)
   host.send({ kind: 'transfer', to: guest })
-  const lead = await b.take('lead')
-  assert.equal(lead.room.owner, guest)
-  assert.equal(lead.room.revision, 1)
-  await host.take('following')
+  assert.equal((await host.take('state')).room.owner, guest)
   host.send(snapshot(id, [], 99))
-  host.send({ kind: 'ready', ready: true })
-  await b.take('action')
-  assert.equal(b.queue.length, 0)
+  host.send({ kind: 'resync' })
+  assert.equal((await host.take('state')).room.owner, guest)
   assert.equal(other.host.queue.length, 0)
 })
 
-test('refresh replaces a socket, then a disconnected host yields the latest patch to a seated player', async (t) => {
+test('refresh keeps the crown and a running race survives host loss with a seated successor', async (t) => {
   const { host, id, token } = await create(t)
   const spectator = client(t, token)
   await spectator.take('welcome')
-  const b = client(t, token)
-  const guest = (await b.take('welcome')).id
+  const b = client(t, token),
+    guest = (await b.take('welcome')).id
   const reload = client(t, token, host.proof)
   assert.equal((await reload.take('welcome')).id, id)
-  await reload.take('lead')
-  const s = snapshot(id, [guest])
-  s.room.playing = true
-  s.room.game = { rolls: 1, table: { round: 1 } }
-  reload.send(s)
-  await b.take('state')
-  reload.send({ kind: 'patch', base: 1, roster: { revision: 2 }, race: { rolls: 2 }, table: {} })
-  await b.take('patch')
+  assert.equal((await reload.take('state')).room.owner, id)
+  b.send({ kind: 'choose-chair' })
+  b.send({ kind: 'ready', ready: true })
+  await reload.take('state')
+  await reload.take('state')
+  reload.send({ kind: 'add-bot', chair: 2 })
+  await reload.take('state')
+  reload.send({ kind: 'start' })
+  const start = (await reload.take('state')).room
+  assert.equal(start.playing, true)
+  assert.equal(start.game.rolls, 0)
+  assert.equal(start.seats[2].bot, start.game.table.players[2].bot.type)
+  assert.ok(!('vipDeck' in start.game.table))
   reload.send({ kind: 'transfer', to: guest })
+  reload.send({
+    kind: 'patch',
+    base: start.revision,
+    roster: { revision: start.revision + 1 },
+    race: { rolls: 999 },
+  })
+  reload.send({ kind: 'resync' })
+  assert.equal((await reload.take('state')).room.owner, id)
   reload.ws.close()
-  await b.take('paused')
-  const lead = await b.take('lead', grace + 3500)
-  assert.equal(lead.room.owner, guest)
-  assert.equal(lead.room.game.rolls, 2)
-  assert.equal(lead.room.revision, 2)
-  assert.ok(!spectator.queue.some((d) => d.kind === 'lead'))
+  await once(reload.ws, 'close')
+  await delay(grace + 600)
+  b.queue.length = 0
+  b.send({ kind: 'resync' })
+  const next = (await b.take('state')).room
+  assert.equal(next.owner, guest)
+  assert.equal(next.gameId, start.gameId)
+  assert.equal(next.game.rolls, 0)
+  assert.equal(next.game.firstAt, start.game.firstAt)
+  const spot = ['r0-0', 'r0-1', 'r0-2'].find((id) => !next.game.table.bets.some((b) => b.spot === id))
+  b.send({ kind: 'bet', token: 0, spot, game: start.gameId, round: 1 })
+  assert.ok((await b.take('patch')).table.bets.some((bet) => bet.player === 1))
+  await delay(6100)
+  b.send({ kind: 'resync' })
+  const current = (await b.take('state')).room
+  assert.ok(current.game.rolls >= 1 && current.game.rolls < 5)
+  assert.ok(current.game.table.bets.some((bet) => bet.player === 1 && bet.spot === spot))
+  assert.ok(!spectator.queue.some((m) => m.kind === 'paused'))
 })
 
 test('24 browsers can share one room, newcomers get full and members can reconnect', async (t) => {
@@ -146,7 +198,7 @@ test('24 browsers can share one room, newcomers get full and members can reconne
   await client(t, token).take('full')
   const returned = client(t, token, guests[0].proof)
   await returned.take('welcome')
-  host.send({ kind: 'chat', text: 'test' })
+  host.send({ kind: 'chat', game: '', text: 'test' })
   await Promise.all([returned, ...guests.slice(1)].map((g) => g.take('chat')))
 })
 
@@ -157,27 +209,25 @@ test('empty rooms admit only returning members until expiry, then nobody', async
   await once(host.ws, 'close')
   await client(t, token).take('closed')
   const back = client(t, token, host.proof)
-  assert.equal((await back.take('lead')).room.revision, 1)
+  assert.equal((await back.take('state')).room.owner, id)
   back.ws.close()
   await once(back.ws, 'close')
   await delay(recoveryMs + 300)
   await client(t, token, host.proof).take('closed')
 })
 
-test('a missing revision requests a fresh state and oversized guest traffic is dropped', async (t) => {
+test('resync returns only the confirmed revision and oversized guest traffic is dropped', async (t) => {
   const { host, id, token } = await create(t)
   const b = client(t, token)
   const guest = (await b.take('welcome')).id
-  await host.take('arrive')
-  host.send(snapshot(id, [guest]))
+  await host.take('state')
   await b.take('state')
   host.send({ kind: 'patch', base: 9, roster: { revision: 10 } })
-  await host.take('resync')
   b.send({ kind: 'resync' })
-  assert.equal((await b.take('state')).room.revision, 1)
+  assert.equal((await b.take('state')).room.revision, 2)
   b.send({ kind: 'chat', text: 'a'.repeat(2200) })
-  assert.equal((await host.take('depart')).id, guest)
-  assert.ok(!host.queue.some((d) => d.kind === 'action'))
+  const room = (await host.take('state')).room
+  assert.equal(room.queue.find((p) => p.id === guest).online, false)
 })
 
 test('creating from the same IP replaces the creator while friends keep playing', async (t) => {
@@ -186,15 +236,16 @@ test('creating from the same IP replaces the creator while friends keep playing'
   const { id, token } = await old.take('welcome')
   const guest = client(t, token, random(), undefined, '198.51.100.1')
   const member = (await guest.take('welcome')).id
-  old.send(snapshot(id, [member]))
   await guest.take('state')
   const next = make()
   const newToken = (await next.take('welcome')).token
   assert.notEqual(newToken, token)
   await old.take('replaced')
-  assert.equal((await guest.take('lead')).room.owner, member)
+  let update = await guest.take('state')
+  if (update.room.owner !== member) update = await guest.take('state')
+  assert.equal(update.room.owner, member)
   const third = make()
-  await third.take('lead')
+  await third.take('state')
   await next.take('replaced')
   await client(t, newToken).take('closed')
   guest.send({ kind: 'ping' })
@@ -209,15 +260,14 @@ test('ten simultaneous rooms, no eviction of a busy room on a refused create, so
     const { token, id } = await first.take('welcome')
     const friend = client(t, token, random(), undefined, '203.0.113.1', server)
     const member = (await friend.take('welcome')).id
-    first.send(snapshot(id, [member]))
     await friend.take('state')
     const more = Array.from({ length: roomLimit - 1 }, (_, i) => make(i + 2))
-    await Promise.all(more.map((g) => g.take('lead', 5000)))
+    await Promise.all(more.map((g) => g.take('state', 5000)))
     await make(11).take('capacity')
     await make(1).take('capacity')
     first.send({ kind: 'ping' })
     await first.take('pong')
-    await make(2).take('lead')
+    await make(2).take('state')
     await more[0].take('replaced')
     await make(12).take('capacity')
   } finally {
@@ -231,7 +281,7 @@ test('idle expiry ignores pings, real activity extends the lifetime', async (t) 
     const host = client(t, 'create', random(), undefined, '203.0.113.55', server)
     const { token } = await host.take('welcome')
     await delay(1100)
-    host.send({ kind: 'chat', text: 'playing' })
+    host.send({ kind: 'chat', game: '', text: 'playing' })
     await delay(1050)
     host.send({ kind: 'ping' })
     await host.take('pong')
@@ -261,20 +311,13 @@ test('the same guest identity resumes the seated player even after changing netw
   const { host, id, token } = await create(t)
   const first = client(t, token)
   const guest = (await first.take('welcome')).id
-  await host.take('arrive')
-  const state = snapshot(id, [guest])
-  state.room.seats[1].chair = 5
-  state.room.seats[1].ready = true
-  host.send(state)
   await first.take('state')
+  first.send({ kind: 'choose-chair' })
+  first.send({ kind: 'ready', ready: true })
+  await first.take('state')
+  const state = await first.take('state')
   const next = client(t, token, first.proof)
   assert.equal((await next.take('welcome')).id, guest)
-  assert.equal((await host.take('arrive')).id, guest)
   await first.take('superseded')
-  next.send({ kind: 'resync' })
   assert.deepEqual((await next.take('state')).room.seats, state.room.seats)
-  assert.equal(
-    host.queue.some((m) => m.kind === 'depart'),
-    false,
-  )
 })

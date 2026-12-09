@@ -17,7 +17,6 @@ const motion = {
   runMs: 0,
   runSince: null,
   cruiseMs: timing.curve,
-  botTimer: 0,
 }
 
 export { cameraState, mapState, motion }

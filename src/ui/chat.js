@@ -1,12 +1,11 @@
+import { chatText } from '../network/text.js'
 import { roomStorageKey } from '../storage/keys.ts'
 import { putStore, readStore, removeStored } from '../storage/store.ts'
 import { playEffect } from '../audio/sound.js'
 import { diceTray } from '../dice/tray.js'
 import { ui } from '../locales/language.js'
-import { handleAction } from '../network/actions.js'
-import { isLeader, members, session } from '../network/session.js'
+import { members, session } from '../network/session.js'
 import { post } from '../network/transport.js'
-import { caption } from '../stadium/intro.js'
 import { element } from './dom.js'
 import { android, chatLimitChars, touchApple } from './editor.js'
 import { board, byId, panel, play } from './elements.js'
@@ -31,22 +30,13 @@ import { boards, syncTrayInput } from './layout.js'
 import { chairChip, chairOf, seatChip } from './lobby.js'
 import { viewport } from './viewport.js'
 
-// Chat travels once through the host, outside the saved race and room snapshots.
+// Chat is relayed separately from the saved room state.
 function lobbyControls() {
   syncTrayInput()
   panel.inert = false
   panel.setAttribute('aria-label', ui('대기실 채팅'))
 }
-function chatText(value) {
-  return typeof value === 'string'
-    ? value
-        .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '')
-        .trim()
-        .slice(0, chatLimitChars)
-        .replace(/[\uD800-\uDBFF]$/, '')
-    : ''
-}
-// Show the local line immediately. The host's copy confirms delivery.
+// Show the local line immediately. The server's copy confirms delivery.
 const pendingChats = new Map()
 const chatDisplayMs = 15000,
   chatLimit = 100,
@@ -137,21 +127,12 @@ function markChatDelivery(row, unconfirmed) {
   historyList.children[index]?.classList.toggle('unconfirmed', unconfirmed)
 }
 function fitChat() {
-  const lobby = document.body.classList.contains('inHall')
-  // Measure wrapped lines from the bottom. Unexpired race messages can come
-  // back into view when the player expands the track.
+  // Clip older messages only at line boundaries as the space above chat changes.
   let first = chatFeed.lastElementChild
   while (first?.previousElementSibling && first.previousElementSibling.offsetTop >= 0)
     first = first.previousElementSibling
   const inset = first ? Math.max(0, first.offsetTop) : 0
   chatFeed.style.clipPath = inset ? 'inset(' + inset + 'px 0 0)' : ''
-  if (!lobby) return
-  const height = chatFeed.offsetHeight - inset
-  board.style.setProperty('--feed-height', height + 'px')
-  board.classList.toggle(
-    'chat-tight',
-    height > 0 && height + caption.offsetHeight + 58 > board.clientHeight,
-  )
 }
 const chatLayout = new ResizeObserver(fitChat)
 function clearChat() {
@@ -160,7 +141,6 @@ function clearChat() {
   chatFeed.replaceChildren()
   resetChatInput()
   chatFeed.style.clipPath = ''
-  board.classList.remove('chat-tight')
 }
 function showChat(d) {
   if (!session.room || session.room.gameId !== d.game) return
@@ -199,20 +179,8 @@ function showChat(d) {
   }, chatDisplayMs)
   return row
 }
-const chatGate = new WeakMap()
 let chatUnlock = 0,
   chatReadyAt = 0
-function relayChat(sender, d) {
-  const text = chatText(d.text)
-  if (!text || d.game !== session.room.gameId) return
-  const now = performance.now()
-  if (now < (chatGate.get(sender) ?? 0)) return
-  chatGate.set(sender, now + 600)
-  const message = { kind: 'chat', game: session.room.gameId, sender: sender.id, text }
-  if (Number.isSafeInteger(d.seq)) message.seq = d.seq
-  showChat(message)
-  post(message)
-}
 function chatValue() {
   return chatInput.isContentEditable ? chatInput.textContent : chatInput.value
 }
@@ -334,8 +302,6 @@ function initChat() {
     }
   })
   chatLayout.observe(chatFeed)
-  chatLayout.observe(board)
-  chatLayout.observe(caption)
   chatInput.addEventListener('compositionstart', () => {
     chatComposing = true
   })
@@ -380,19 +346,16 @@ function initChat() {
     const text = chatText(chatValue())
     if (!text || !session.room || performance.now() < chatReadyAt) return
     const d = { kind: 'chat', game: session.room.gameId, text, seq: ++chatSequence }
-    if (!session.connected || (!isLeader() && !post(d))) {
+    if (!session.connected || !post(d)) {
       return
     }
-    if (isLeader()) handleAction(session.me, d)
-    else {
-      const row = showChat({ ...d, sender: session.me })
-      if (row) {
-        pendingChats.set(d.seq, row)
-        setTimeout(() => {
-          if (pendingChats.has(d.seq)) markChatDelivery(row, true)
-        }, 3500)
-        setTimeout(() => pendingChats.delete(d.seq), 15000)
-      }
+    const row = showChat({ ...d, sender: session.me })
+    if (row) {
+      pendingChats.set(d.seq, row)
+      setTimeout(() => {
+        if (pendingChats.has(d.seq)) markChatDelivery(row, true)
+      }, 3500)
+      setTimeout(() => pendingChats.delete(d.seq), 15000)
     }
     chatReadyAt = performance.now() + 800
     clearTimeout(chatUnlock)
@@ -404,13 +367,4 @@ function initChat() {
   }
 }
 
-export {
-  clearChat,
-  expandChat,
-  initChat,
-  lobbyControls,
-  persistChat,
-  relayChat,
-  restoreChatHistory,
-  showChat,
-}
+export { clearChat, expandChat, initChat, lobbyControls, persistChat, restoreChatHistory, showChat }

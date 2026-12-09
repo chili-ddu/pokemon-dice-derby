@@ -153,18 +153,8 @@ function dismissPicker() {
   choices.replaceChildren()
   choices.hidden = true
 }
-// Pick the first open hole again on the host, since another player may just have bet.
-// An allowed VIP shared bet is only used when no ordinary hole is available.
 function betTarget(player, index, spot) {
-  if (!spot) return null
-  if (spot.tab !== 'exotic') return gameState.match.canPlace(player, index, spot) ? spot : null
-  let shared = null
-  for (const slot of gameState.match.spots) {
-    if (slot.exotic !== spot.exotic || !gameState.match.canPlace(player, index, slot)) continue
-    if (!gameState.match.occupants(slot).length) return slot
-    shared ??= slot
-  }
-  return shared
+  return gameState.match.betTarget(player, index, spot)
 }
 // The stack keeps only an empty position while its actual disc is in the picker.
 const movingChips = new Map()
