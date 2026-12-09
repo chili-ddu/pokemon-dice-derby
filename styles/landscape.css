@@ -2,10 +2,13 @@
    Keep the same editor, scroll container and chip buttons across rotations. */
 #marketPane{display:contents}
 .split .boards{
-  /* 85% of the left column, preserving the tray artwork's 390 × 126 viewBox. */
+  /* Give the market a phone-sized column. Extra width extends the camera view. */
+  --market-inset:calc(env(safe-area-inset-right,0px) / var(--game-scale));
+  --market-width:min(50cqw,calc(clamp(var(--min-game-width),44cqw,390px) + var(--market-inset)));
+  /* Keep the tray's original size and 390 × 126 aspect ratio as the track widens. */
   --tray-ratio:calc(390 / 126);
   --tray-height:min(calc(42.5cqw / var(--tray-ratio)),max(62px,calc((100% - 48px)*.39)));
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:minmax(0,1fr) var(--market-width);
   grid-template-rows:minmax(0,1fr) var(--tray-height) auto auto;
   padding-bottom:var(--keyboard-space,0px);
   transition:none;
@@ -42,7 +45,13 @@
 .split .short-chat #spotList{grid-area:2/1;border-inline:0}
 .split #diceTray[aria-valuenow="2"]~#betBody #spotList{visibility:visible;pointer-events:auto;transition:none}
 .split .boards:has(#tokenPicker:not([hidden])) :is(#spotList,#chipCounts,#raceChat){filter:blur(1.5px)}
-.split #chatHistory{grid-area:1/1/3/2}
+/* The editor spans both columns. Its grid line also tracks keyboard movement. */
+.split .boards #chatFeed{
+  grid-area:1/1/4/3;
+  left:calc(8px + env(safe-area-inset-left,0px) / var(--game-scale));
+  right:calc(8px + var(--market-inset));
+}
+.split #chatHistory{grid-area:1/1/4/2}
 .split .boards.switching{transition:none}
 @media(prefers-reduced-motion:no-preference){
   html.split.typing-chat .boards{transition:padding-bottom .32s cubic-bezier(.32,.12,.26,1)}
