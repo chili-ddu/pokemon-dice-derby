@@ -86,8 +86,11 @@ function enterRaceLayout() {
 function initLayout() {
   for (const event of ['transitionrun', 'transitionend', 'transitioncancel']) {
     boards.addEventListener(event, (e) => {
-      if (e.target === boards && e.propertyName === 'grid-template-rows')
-        trayMoving = event === 'transitionrun'
+      if (e.target !== boards || e.propertyName !== 'grid-template-rows') return
+      trayMoving = event === 'transitionrun'
+      // Leave the slide on only for the swipe itself. Otherwise every later
+      // window resize animates the rows and redraws the track for each frame.
+      if (event === 'transitionend') boards.classList.remove('switching')
     })
   }
   for (const target of [byId('raceChat'), byId('chipCounts')]) panelResize.observe(target)
