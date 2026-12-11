@@ -1,7 +1,8 @@
 // Scale controls with width, reserving vertical room for bets on short screens.
 const minGameWidth = 320
 document.documentElement.style.setProperty('--min-game-width', minGameWidth + 'px')
-const viewport = { gameScale: 1, chatViewport: null, splitView: false }
+// resizing stays true while a window drag waits for its scale to settle.
+const viewport = { gameScale: 1, chatViewport: null, splitView: false, resizing: false }
 const root = document.documentElement
 // Both properties sit on the root, so every write restyles the whole page.
 // Write them only when they change, and let the scale wait for a window drag to settle.
@@ -40,9 +41,11 @@ function fitGame(settle = false) {
   // resizes keep the previous scale until the window stops changing.
   const turned = landscape !== null && landscape !== width > innerHeight
   if (settle && !turned && splitView === viewport.splitView && !viewport.chatViewport) {
+    viewport.resizing = true
     settleTimer = setTimeout(fitGame, settleMs)
     return
   }
+  viewport.resizing = false
   landscape = width > innerHeight
   viewport.splitView = splitView
   if (root.classList.contains('split') !== splitView) root.classList.toggle('split', splitView)
@@ -52,4 +55,4 @@ function fitGame(settle = false) {
 fitGame()
 window.addEventListener('resize', () => fitGame(true))
 
-export { fitGame, viewport }
+export { fitGame, settleMs, viewport }
