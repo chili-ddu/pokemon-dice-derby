@@ -5,6 +5,7 @@ import { drawPositions } from './renderer.js'
 import { cameraState } from './state.js'
 import { S, WX, WY, art, oval, reduce, world } from './track.js'
 import { board } from '../ui/elements.js'
+import { settleMs, viewport } from '../ui/viewport.js'
 
 // Reuse the grass below the original track art. Reflected edges join without
 // a seam; both scales share world coordinates so the turf follows the lens.
@@ -108,7 +109,13 @@ function initPark() {
     canvas.setAttribute('aria-hidden', 'true')
     const scene = board.querySelector('#raceScene')
     scene.prepend(canvas)
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'low-power' })
+    // A 2x or denser screen hides most stair steps without multisampling,
+    // which would quadruple the buffer that every resize reallocates.
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: devicePixelRatio < 2,
+      powerPreference: 'low-power',
+    })
     if (!gl) return null
     const assets = parkData
     const images = {},
@@ -685,7 +692,9 @@ function initPark() {
       drawPositions()
     }
     let lastLens,
-      lastParkFrame = 0
+      lastParkFrame = 0,
+      sized = false,
+      resizeTimer = 0
     // Only refresh the background when the race camera has stopped drawing.
     setInterval(() => {
       if (
@@ -699,8 +708,19 @@ function initPark() {
     }, 65)
     function draw(x, y, cx, cy, a, pitch, zoom, depth, points, size) {
       if (!ready) return false
-      if (canvas.width !== oval.width) canvas.width = oval.width
-      if (canvas.height !== oval.height) canvas.height = oval.height
+      if (canvas.width !== oval.width || canvas.height !== oval.height) {
+        clearTimeout(resizeTimer)
+        // Each reallocation costs several milliseconds. While a window drag
+        // settles, stretch the current buffer and resize once afterwards.
+        // A first draw, rotation, layout switch or keyboard resizes at once.
+        if (sized && viewport.resizing)
+          resizeTimer = setTimeout(() => lastLens && draw(...lastLens), settleMs + 50)
+        else {
+          if (canvas.width !== oval.width) canvas.width = oval.width
+          if (canvas.height !== oval.height) canvas.height = oval.height
+          sized = true
+        }
+      }
       // WebGL's viewport starts at the bottom. Keep the visible portion at the top.
       const rows = Math.round((canvas.height * cameraState.camera.renderH) / cameraState.camera.surfaceH)
       gl.viewport(0, canvas.height - rows, canvas.width, rows)
